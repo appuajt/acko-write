@@ -1,0 +1,4 @@
+node_modules/
+.acko-tmp/
+dist/
+.DS_Store
