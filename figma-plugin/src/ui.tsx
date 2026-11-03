@@ -1,0 +1,368 @@
+import { StrictMode, useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { copyText } from "../../src/lib/clipboard";
+import type { Severity } from "../../src/lib/rules/types";
+import { analyse } from "./analyse";
+import type { Suggestion, ToPlugin, ToUi } from "./messages";
+import "./ui.css";
+
+const TONE: Record<Severity, { label: string; accent: string }> = {
+  error: { label: "Must fix", accent: "var(--rose)" },
+  warning: { label: "Worth a look", accent: "var(--amber)" },
+  suggestion: { label: "Could be better", accent: "var(--violet)" },
+};
+
+const LEAVE_MS = 260;
+
+function post(message: ToPlugin): void {
+  parent.postMessage({ pluginMessage: message }, "*");
+}
+
+function Icon({ d, size = 15 }: { d: string; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+const TICK = "m5 13 4 4L19 7";
+const CLOSE = "M6 6l12 12M18 6 6 18";
+const COPY =
+  "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2";
+const CHEVRON = "m6 9 6 6 6-6";
+const REFRESH = "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5";
+
+/** Long enough that a scan which finishes instantly still visibly responds. */
+const MIN_SPIN_MS = 450;
+
+const HOW: Record<string, string> = {
+  component: "component",
+  style: "text style",
+  layer: "layer name",
+};
+
+/** Says in plain words what a string was taken to be, and why — replacing the
+ *  old "guessed" label, which only made sense to whoever wrote it. */
+function describeRole(item: Suggestion): React.ReactNode {
+  if (item.notBold) {
+    return `Plain text. “${item.notBold}” sounds like a heading, but the text isn't bold, so it wasn't treated as one.`;
+  }
+  if (item.source === "content" && item.from) {
+    return (
+      <>
+        <strong>{item.role}</strong>, from its wording — {item.from}
+      </>
+    );
+  }
+  const how = HOW[item.source];
+  if (!how || !item.from) {
+    return "Plain text. Nothing in the file marks it as a heading, button or label, so only the general rules were checked.";
+  }
+  return (
+    <>
+      <strong>{item.role}</strong>, from its {how} &ldquo;{item.from}&rdquo;
+    </>
+  );
+}
+
+function Card({
+  item,
+  index,
+  onDone,
+}: {
+  item: Suggestion;
+  index: number;
+  onDone: (id: string) => void;
+}) {
+  const tone = TONE[item.worst];
+  const places = item.targets.length;
+  const [at, setAt] = useState(0);
+  const [more, setMore] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const lead = item.reasons[0]?.message;
+
+  const leave = () => {
+    setLeaving(true);
+    window.setTimeout(() => onDone(item.id), LEAVE_MS);
+  };
+
+  // Clicking steps through each place this string appears, rather than always
+  // jumping back to the first.
+  const visit = () => {
+    const next = at % places;
+    post({ kind: "reveal", target: item.targets[next] });
+    setAt(next + 1);
+  };
+
+  const stop =
+    (action: () => void) =>
+    (event: React.MouseEvent) => {
+      event.stopPropagation();
+      action();
+    };
+
+  return (
+    <article
+      className={`card ${leaving ? "card-leaving" : ""}`}
+      style={{ ["--accent" as string]: tone.accent, animationDelay: `${Math.min(index, 8) * 45}ms` }}
+      onClick={visit}
+    >
+      <header className="card-head">
+        <span className="urgency">
+          <span className="urgency-dot" />
+          {tone.label}
+        </span>
+        <span className="card-actions">
+          <button type="button" className="icon icon-ok" title="Mark as resolved" onClick={stop(leave)}>
+            <Icon d={TICK} />
+          </button>
+          <button type="button" className="icon" title="Dismiss" onClick={stop(leave)}>
+            <Icon d={CLOSE} />
+          </button>
+        </span>
+      </header>
+
+      <p className="problem">&ldquo;{item.text}&rdquo;</p>
+      {lead && <p className="why">{lead}</p>}
+
+      {item.corrected && (
+        <div className="suggestion">
+          <p className="suggestion-text">{item.corrected}</p>
+          <div className="suggestion-actions">
+            <button
+              type="button"
+              className={`icon ${copied ? "icon-ok" : ""}`}
+              title="Copy this string"
+              onClick={stop(async () => {
+                if (!(await copyText(item.corrected!))) return;
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1500);
+              })}
+            >
+              <Icon d={copied ? TICK : COPY} />
+            </button>
+            <button
+              type="button"
+              className="fix"
+              onClick={stop(() => {
+                post({ kind: "apply", id: item.id, targets: item.targets, text: item.corrected! });
+                leave();
+              })}
+            >
+              {places > 1 ? `Fix all ${places}` : "Fix"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <footer className="card-foot">
+        <span className="meta">
+          {places > 1 && (at === 0 ? `In ${places} places` : `Place ${at} of ${places}`)}
+        </span>
+        <button type="button" className="more" onClick={stop(() => setMore((v) => !v))}>
+          {more ? "Hide rule" : "See rule"}
+          <span className={`chevron ${more ? "chevron-up" : ""}`}>
+            <Icon d={CHEVRON} size={12} />
+          </span>
+        </button>
+      </footer>
+
+      {more && (
+        <dl className="details">
+          <dt>Rule</dt>
+          <dd>
+            {item.reasons.map((reason) => (
+              <div key={reason.message} className="rule">
+                {item.reasons.length > 1 && <span className="rule-message">{reason.message}</span>}
+                <span className="rule-line">
+                  <span className={`rule-tag rule-tag-${reason.origin}`}>
+                    {reason.origin === "guide" ? "Style guide" : "General rule"}
+                  </span>
+                  <span className="rule-path">{reason.rule}</span>
+                </span>
+              </div>
+            ))}
+            {item.reasons.some((reason) => reason.origin === "guide") && (
+              <button type="button" className="guide-link" onClick={stop(() => post({ kind: "open-guide" }))}>
+                Open the style guide ↗
+              </button>
+            )}
+          </dd>
+
+          <dt>Treated as</dt>
+          <dd>{describeRole(item)}</dd>
+
+          {item.context.length > 0 && (
+            <>
+              <dt>Nearby</dt>
+              <dd>{item.context.join(" · ")}</dd>
+            </>
+          )}
+        </dl>
+      )}
+    </article>
+  );
+}
+
+function App() {
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [scope, setScope] = useState("");
+  const [checked, setChecked] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [handled, setHandled] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  // What the user last asked for, so Refresh repeats it. This is the request,
+  // not the result: with nothing selected a Selection scan falls back to the
+  // page, but Refresh should still mean "check my selection again".
+  const [requested, setRequested] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const startedAt = useRef(0);
+
+  const scan = (selectionOnly: boolean) => {
+    startedAt.current = Date.now();
+    setRequested(selectionOnly);
+    setScanning(true);
+    post({ kind: "scan", selectionOnly });
+  };
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const message = event.data?.pluginMessage as ToUi | undefined;
+      if (!message) return;
+
+      if (message.kind === "scanned") {
+        const result = analyse(message.strings);
+        setSuggestions(result.suggestions);
+        setScope(message.scope);
+        setChecked(message.checked);
+        setHandled([]);
+        setError(null);
+        setLoaded(true);
+        const wait = Math.max(0, MIN_SPIN_MS - (Date.now() - startedAt.current));
+        window.setTimeout(() => setScanning(false), wait);
+      } else if (message.kind === "error") {
+        setError(message.message);
+        setScanning(false);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  const open = suggestions.filter((s) => !handled.includes(s.id));
+  const onSelection = scope === "selection";
+  const openPlaces = open.reduce((total, item) => total + item.targets.length, 0);
+  const counts = {
+    error: open.filter((s) => s.worst === "error").length,
+    warning: open.filter((s) => s.worst === "warning").length,
+    suggestion: open.filter((s) => s.worst === "suggestion").length,
+  };
+
+  return (
+    <main>
+      <header className="top">
+        <div className="top-row">
+        <div className="segmented" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={onSelection}
+            className={onSelection ? "seg seg-on" : "seg"}
+            onClick={() => scan(true)}
+          >
+            Selection
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!onSelection}
+            className={!onSelection ? "seg seg-on" : "seg"}
+            onClick={() => scan(false)}
+          >
+            Whole page
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className={`refresh ${scanning ? "refresh-spinning" : ""}`}
+          title={requested ? "Check the current selection again" : "Check the page again"}
+          aria-label="Refresh"
+          disabled={scanning}
+          onClick={() => scan(requested)}
+        >
+          <Icon d={REFRESH} size={15} />
+        </button>
+        </div>
+
+        {loaded && open.length > 0 && (
+          <div className="summary">
+            <div className="pills">
+              {(["error", "warning", "suggestion"] as Severity[]).map(
+                (level) =>
+                  counts[level] > 0 && (
+                    <span key={level} className="pill" style={{ ["--accent" as string]: TONE[level].accent }}>
+                      <span className="urgency-dot" />
+                      <strong>{counts[level]}</strong>
+                      {TONE[level].label}
+                    </span>
+                  ),
+              )}
+            </div>
+            {openPlaces > open.length && (
+              <p className="summary-note">
+                Repeated across {openPlaces} places{!onSelection && <> in {scope}</>}
+              </p>
+            )}
+          </div>
+        )}
+      </header>
+
+      {error && <p className="error">{error}</p>}
+
+      <div className="list">
+        {open.map((item, index) => (
+          <Card
+            key={item.id}
+            item={item}
+            index={index}
+            onDone={(id) => setHandled((prev) => [...prev, id])}
+          />
+        ))}
+
+        {loaded && open.length === 0 && (
+          <div className="empty">
+            <span className="empty-mark">
+              <Icon d={TICK} size={20} />
+            </span>
+            <p className="empty-title">{handled.length > 0 ? "All handled" : "Nothing to flag"}</p>
+            <p className="empty-note">
+              Checked {checked} {checked === 1 ? "string" : "strings"} in {onSelection ? "your selection" : scope} for
+              spelling, grammar and the style guide.
+            </p>
+            <p className="empty-caveat">Meaning and tone still need your eye.</p>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

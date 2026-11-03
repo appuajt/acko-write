@@ -1,0 +1,86 @@
+# ACKO dictionary
+#
+# Words ACKO's copy uses that a general English dictionary doesn't know. Without
+# an entry here the spell checker flags them. One word per line, lowercase.
+# Lines starting with # are notes. Add the plural next to the singular — it is
+# not derived automatically.
+#
+# To add a word: add a line below and rebuild. No code changes needed.
+
+# ── Indian money and units ─────────────────────────────
+lakh
+lakhs
+crore
+crores
+mins
+kms
+
+# ── Vehicles and road ──────────────────────────────────
+challan
+challans
+fastag
+fastags
+rto
+rtos
+hatchback
+hatchbacks
+roadside
+telematics
+jumpstart
+geotag
+geotagged
+
+# ── Policy and claims ──────────────────────────────────
+deductibles
+hypothecation
+hypothecated
+sublimit
+preexisting
+preauth
+preauthorisation
+preauthorization
+reimbursable
+addon
+addons
+insurer
+insurers
+insurtech
+ncb
+idv
+
+# ── Bookings and trips ─────────────────────────────────
+rebook
+rebooks
+rebooked
+rebooking
+rebookings
+
+# ── Health and care ────────────────────────────────────
+teleconsultation
+teleconsultations
+
+# ── Product and payments ───────────────────────────────
+cashless
+ecard
+ecards
+epolicy
+ekyc
+emi
+emis
+upi
+otp
+gpay
+autopay
+digilocker
+onboarding
+pincode
+pincodes
+chatbot
+signup
+passcode
+wishlist
+walkthrough
+timeframe
+reupload
+copay
+copays

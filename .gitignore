@@ -1,4 +1,13 @@
 node_modules/
 .acko-tmp/
 dist/
+figma-plugin/dist/
 .DS_Store
+
+# Tesseract downloads this at runtime
+*.traineddata
+
+# Never commit API keys
+.env
+.env.local
+.env.*.local

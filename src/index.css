@@ -1,39 +1,174 @@
 @import "tailwindcss";
 
-@import "@acko/tokens/tokens.css";
-@import "@acko/tokens/theme.css";
-
-@import "@acko/css/accordion.css";
-@import "@acko/css/alert.css";
-@import "@acko/css/avatar.css";
-@import "@acko/css/badge.css";
-@import "@acko/css/breadcrumb.css";
-@import "@acko/css/button.css";
-@import "@acko/css/calendar.css";
-@import "@acko/css/card.css";
-@import "@acko/css/checkbox.css";
-@import "@acko/css/dropdown.css";
-@import "@acko/css/field.css";
-@import "@acko/css/input-group.css";
-@import "@acko/css/label.css";
-@import "@acko/css/navigation-wizard.css";
-@import "@acko/css/pagination.css";
-@import "@acko/css/progress.css";
-@import "@acko/css/radio.css";
-@import "@acko/css/scroll-area.css";
-@import "@acko/css/separator.css";
-@import "@acko/css/skeleton.css";
-@import "@acko/css/switch.css";
-@import "@acko/css/table.css";
-@import "@acko/css/tabs.css";
-@import "@acko/css/text-input.css";
-@import "@acko/css/textarea.css";
-@import "@acko/css/toggle.css";
-@import "@acko/css/tooltip.css";
-@import "@acko/css/typography.css";
+:root {
+  color-scheme: dark;
+}
 
 body {
-  font-family: "Euclid Circular B", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  background: #08080b;
+  color: #fafafa;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.wordmark {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+textarea {
+  field-sizing: content;
+}
+
+/* Phones don't show a persistent scrollbar, so the mock viewport shouldn't either. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Colour wash behind everything — gives the glass something to refract. */
+.ambient {
+  background-color: #08080b;
+  background-image:
+    radial-gradient(1100px circle at 8% -5%, rgb(124 58 237 / 0.28), transparent 50%),
+    radial-gradient(900px circle at 95% 8%, rgb(56 189 248 / 0.16), transparent 50%),
+    radial-gradient(1000px circle at 50% 110%, rgb(99 102 241 / 0.16), transparent 55%);
+  background-attachment: fixed;
+}
+
+/* Liquid glass: translucent pane, blurred backdrop, specular top edge. */
+.glass {
+  background: linear-gradient(
+    140deg,
+    rgb(255 255 255 / 0.1),
+    rgb(255 255 255 / 0.045) 55%,
+    rgb(255 255 255 / 0.075)
+  );
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow:
+    0 20px 50px -24px rgb(0 0 0 / 0.75),
+    inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+.glass:hover {
+  border-color: rgb(255 255 255 / 0.2);
+}
+
+/* The filter asks the user a question, so it reads warmer and more active than
+   the neutral glass the results sit on. */
+.glass-accent {
+  background: linear-gradient(
+    140deg,
+    rgb(139 92 246 / 0.26),
+    rgb(109 40 217 / 0.12) 55%,
+    rgb(56 189 248 / 0.14)
+  );
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgb(167 139 250 / 0.32);
+  box-shadow:
+    0 20px 50px -22px rgb(76 29 149 / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+/* Sits directly over the designer's own screenshot, so it lifts and tints
+   without blurring — the words underneath have to stay readable. */
+.glass-mark {
+  backdrop-filter: saturate(150%) brightness(1.06);
+  -webkit-backdrop-filter: saturate(150%) brightness(1.06);
+  box-shadow:
+    0 2px 16px -2px var(--mark-glow),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+@keyframes mark-in {
+  from {
+    background-color: transparent;
+    text-decoration-color: transparent;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes spotlight-in {
+  from {
+    opacity: 0;
+    transform: scale(1.09);
+  }
+}
+
+@keyframes spotlight-ping {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+.spotlight {
+  animation: spotlight-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--spot);
+  animation: spotlight-ping 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+@keyframes glass-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+@keyframes settle-out {
+  to {
+    opacity: 0;
+    transform: translateX(16px) scale(0.97);
+  }
+}
+
+.animate-mark {
+  animation: mark-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-rise {
+  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-glass {
+  animation: glass-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-out {
+  animation: settle-out 0.32s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mark,
+  .animate-rise,
+  .animate-glass,
+  .animate-out,
+  .spotlight,
+  .spotlight::after {
+    animation: none;
+  }
 }

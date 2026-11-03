@@ -1,0 +1,587 @@
+/* Embedded because a plugin has no network access to fetch fonts, and because
+   whatever happens to be installed on a designer's machine can't be relied on.
+   Plus Jakarta Sans, SIL Open Font License — the same face as the web app. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+/* Figma puts .figma-light or .figma-dark on <html> when themeColors is on, so
+   the palette below follows the user's editor theme. */
+:root {
+  --rose: #e5484d;
+  --amber: #d98a06;
+  --violet: #7c5cf0;
+
+  --bg: #f4f3fb;
+  --wash-a: rgb(124 92 240 / 0.16);
+  --wash-b: rgb(56 189 248 / 0.13);
+  --wash-c: rgb(244 114 182 / 0.1);
+
+  --text: #17151f;
+  --muted: #6a667e;
+  --faint: #9b97ad;
+
+  --card: rgb(255 255 255 / 0.66);
+  --card-edge: rgb(255 255 255 / 0.95);
+  --card-line: rgb(99 87 160 / 0.14);
+  --card-shadow: 0 10px 28px -16px rgb(60 40 140 / 0.35);
+
+  --inset: linear-gradient(140deg, rgb(124 92 240 / 0.1), rgb(56 189 248 / 0.08));
+  --inset-line: rgb(124 92 240 / 0.2);
+
+  --hover: rgb(99 87 160 / 0.1);
+  --ok: #1f9d55;
+}
+
+html.figma-dark {
+  --rose: #fb7185;
+  --amber: #fbbf24;
+  --violet: #a78bfa;
+
+  --bg: #0d0c13;
+  --wash-a: rgb(124 92 240 / 0.28);
+  --wash-b: rgb(56 189 248 / 0.14);
+  --wash-c: rgb(236 72 153 / 0.1);
+
+  --text: #f4f3fa;
+  --muted: #a8a5bb;
+  --faint: #716e85;
+
+  --card: rgb(255 255 255 / 0.055);
+  --card-edge: rgb(255 255 255 / 0.14);
+  --card-line: rgb(255 255 255 / 0.07);
+  --card-shadow: 0 14px 32px -18px rgb(0 0 0 / 0.8);
+
+  --inset: linear-gradient(140deg, rgb(124 92 240 / 0.22), rgb(56 189 248 / 0.1));
+  --inset-line: rgb(167 139 250 / 0.28);
+
+  --hover: rgb(255 255 255 / 0.09);
+  --ok: #4ade80;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(420px circle at 0% -8%, var(--wash-a), transparent 62%),
+    radial-gradient(380px circle at 100% 4%, var(--wash-b), transparent 60%),
+    radial-gradient(420px circle at 50% 112%, var(--wash-c), transparent 62%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 10px;
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.segmented {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  box-shadow: inset 0 1px 0 var(--card-edge);
+}
+
+.seg {
+  padding: 6px 0;
+  border-radius: 999px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.2s, background 0.25s, box-shadow 0.25s;
+}
+
+.seg:hover {
+  color: var(--text);
+}
+
+.seg-on {
+  color: #fff;
+  background: linear-gradient(135deg, #8b6cf5, #6d4de0);
+  box-shadow: 0 6px 14px -6px rgb(109 77 224 / 0.7);
+}
+
+.refresh {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  box-shadow: inset 0 1px 0 var(--card-edge);
+  transition: color 0.2s, background 0.2s, transform 0.15s;
+}
+
+.refresh:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.refresh:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.refresh:disabled {
+  cursor: default;
+  color: var(--violet);
+}
+
+.refresh-spinning svg {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+/* One labelled pill per urgency, so a glance says what each count is. */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.pill strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.summary-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+/* ── List ───────────────────────────────────────────────── */
+
+.list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 14px 22px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--card-line) transparent;
+  /* Cards fade out under the header instead of being sliced by a hard edge. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16px);
+}
+
+.error {
+  margin: 0 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--rose);
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rose) 28%, transparent);
+}
+
+/* ── Card ───────────────────────────────────────────────── */
+
+.card {
+  position: relative;
+  flex-shrink: 0;
+  padding: 12px 12px 10px;
+  border-radius: 16px;
+  cursor: pointer;
+  background:
+    radial-gradient(130% 90% at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 58%),
+    var(--card);
+  border: 1px solid var(--card-line);
+  box-shadow: var(--card-shadow), inset 0 1px 0 var(--card-edge);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s;
+}
+
+.card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--card-line));
+}
+
+.card-leaving {
+  animation: settle 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.urgency {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.urgency-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.card-actions {
+  display: flex;
+  gap: 2px;
+  margin: -4px -4px 0 0;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: var(--faint);
+  transition: color 0.2s, background 0.2s;
+}
+
+.icon:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.icon-ok:hover,
+.icon.icon-ok {
+  color: var(--ok);
+}
+
+.problem {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.why {
+  margin: 5px 0 0;
+  color: var(--muted);
+}
+
+/* ── Suggestion ─────────────────────────────────────────── */
+
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+  margin-top: 11px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 12px;
+  background: var(--inset);
+  border: 1px solid var(--inset-line);
+  box-shadow: inset 0 1px 0 var(--card-edge);
+}
+
+.suggestion-text {
+  flex: 1 1 170px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.suggestion-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.fix {
+  padding: 6px 13px;
+  border-radius: 9px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #8b6cf5, #6d4de0);
+  box-shadow: 0 8px 16px -8px rgb(109 77 224 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+}
+
+.fix:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 20px -8px rgb(109 77 224 / 0.95), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+.fix:active {
+  transform: scale(0.97);
+}
+
+/* ── Footer and details ─────────────────────────────────── */
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.meta {
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  margin-right: -6px;
+  border-radius: 7px;
+  font-size: 11px;
+  color: var(--faint);
+  transition: color 0.2s, background 0.2s;
+}
+
+.more:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.chevron {
+  display: inline-flex;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chevron-up {
+  transform: rotate(180deg);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 12px;
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--card-line);
+  font-size: 11px;
+  animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.details dt {
+  color: var(--faint);
+}
+
+.details dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ── Empty state ────────────────────────────────────────── */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: auto;
+  padding: 40px 20px;
+  text-align: center;
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.empty-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(135deg, #34d399, #10a56e);
+  box-shadow: 0 12px 24px -10px rgb(16 165 110 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+
+.empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.empty-note {
+  margin: 4px 0 0;
+  max-width: 250px;
+  color: var(--muted);
+}
+
+.empty-caveat {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+/* ── Motion ─────────────────────────────────────────────── */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes settle {
+  to {
+    opacity: 0;
+    transform: translateX(14px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card-leaving,
+  .details,
+  .empty,
+  .refresh-spinning svg {
+    animation: none;
+  }
+}
+
+/* ── Rule details ───────────────────────────────────────── */
+
+.details strong {
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--text);
+}
+
+.rule {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rule + .rule {
+  margin-top: 8px;
+}
+
+.rule-message {
+  color: var(--muted);
+}
+
+.rule-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.rule-tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.rule-tag-guide {
+  color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 14%, transparent);
+}
+
+.rule-tag-spelling,
+.rule-tag-grammar {
+  color: var(--muted);
+  background: var(--hover);
+}
+
+.rule-path {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.guide-link {
+  display: block;
+  margin-top: 8px;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--violet);
+  transition: opacity 0.2s;
+}
+
+.guide-link:hover {
+  opacity: 0.75;
+}
