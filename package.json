@@ -9,6 +9,10 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "plugin:build": "cd figma-plugin && node build.mjs",
+    "audit:rules": "node scripts/audit-rules.mjs",
+    "stress": "node scripts/stress.mjs",
+    "guide:lexicon": "node scripts/build-lexicon.mjs",
+    "stress:more": "node scripts/stress-more.mjs",
     "plugin:watch": "cd figma-plugin && node build.mjs --watch",
     "plugin:check": "tsc -p figma-plugin/tsconfig.json"
   },

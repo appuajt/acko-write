@@ -24,11 +24,11 @@ const GERUND_MAX_WORDS = 7;
 
 const TAKES_TIME = /\bthis\s+(?:usually\s+|may\s+|can\s+|might\s+|will\s+)?takes?\b/i;
 
-export function loadingCue(text: string): string | null {
+export function loadingCue(text: string, { ellipsisAlone = true } = {}): string | null {
   const flat = text.replace(/\s+/g, " ").trim();
   if (!flat || flat.split(" ").length > MAX_WORDS) return null;
 
-  if (/(?:\.{3}|…)\s*$/.test(flat)) return "it ends with an ellipsis";
+  if (ellipsisAlone && /(?:\.{3}|…)\s*$/.test(flat)) return "it ends with an ellipsis";
   if (WAIT_PHRASE.test(flat)) return "it asks you to wait";
   if (WORKING_ON_IT.test(flat)) return "it says what's being worked on";
   if (
@@ -51,3 +51,8 @@ export function loneEllipsisCue(text: string): string | null {
   if (!/(?:\.{3}|…)$/.test(flat)) return null;
   return "it's the only line on the screen and ends with an ellipsis";
 }
+
+/** Wording that says "this is loading copy" without leaning on the ellipsis, so a
+ *  trailing "…" can be judged on its own: "Verifying your details…" is loading,
+ *  "Your claim is almost there…" is just trailing off. */
+export const loadingWording = (text: string): string | null => loadingCue(text, { ellipsisAlone: false });

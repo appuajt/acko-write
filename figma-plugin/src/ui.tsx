@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { copyText } from "../../src/lib/clipboard";
 import type { Severity } from "../../src/lib/rules/types";
 import { analyse } from "./analyse";
-import type { Suggestion, ToPlugin, ToUi } from "./messages";
+import { WRONG_REASONS, type Report, type Suggestion, type ToPlugin, type ToUi } from "./messages";
 import "./ui.css";
 
 const TONE: Record<Severity, { label: string; accent: string }> = {
@@ -58,6 +58,13 @@ function describeRole(item: Suggestion): React.ReactNode {
   if (item.notBold) {
     return `Plain text. “${item.notBold}” sounds like a heading, but the text isn't bold, so it wasn't treated as one.`;
   }
+  if (item.source === "layout" && item.from) {
+    return (
+      <>
+        <strong>{item.role}</strong>, from its position — {item.from}
+      </>
+    );
+  }
   if (item.source === "content" && item.from) {
     return (
       <>
@@ -76,15 +83,53 @@ function describeRole(item: Suggestion): React.ReactNode {
   );
 }
 
+function toReport(item: Suggestion, why: string, note: string): Report {
+  return {
+    when: new Date().toISOString().slice(0, 10),
+    copy: item.text,
+    suggestion: item.corrected,
+    urgency: item.worst,
+    reasons: item.reasons,
+    treatedAs: item.role,
+    treatedFrom: item.from ? `${item.source}: ${item.from}` : null,
+    notBold: item.notBold ?? null,
+    nearby: item.context,
+    why,
+    note,
+  };
+}
+
+/** The reports as plain text, ready to paste into a chat with Claude. */
+function reportsAsText(reports: Report[]): string {
+  const blocks = reports.map((r, i) =>
+    [
+      `${i + 1}. "${r.copy}"`,
+      `   Suggested: ${r.suggestion ? `"${r.suggestion}"` : "(no rewrite)"}`,
+      `   Flagged as: ${r.reasons.map((x) => `${x.message} [${x.rule}]`).join("; ")}`,
+      `   Treated as: ${r.treatedAs}${r.treatedFrom ? ` (from ${r.treatedFrom})` : ""}${r.notBold ? `; "${r.notBold}" not bold` : ""}`,
+      r.nearby.length ? `   Nearby copy: ${r.nearby.join(" · ")}` : null,
+      `   What's wrong: ${r.why}${r.note ? ` — ${r.note}` : ""}`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
+  return `ACKO Wright: ${reports.length} suggestion${reports.length === 1 ? "" : "s"} marked wrong\n\n${blocks.join("\n\n")}`;
+}
+
 function Card({
   item,
   index,
   onDone,
+  onReport,
 }: {
   item: Suggestion;
   index: number;
   onDone: (id: string) => void;
+  onReport: (report: Report) => void;
 }) {
+  const [reporting, setReporting] = useState(false);
+  const [why, setWhy] = useState<string>(WRONG_REASONS[1]);
+  const [note, setNote] = useState("");
   const tone = TONE[item.worst];
   const places = item.targets.length;
   const [at, setAt] = useState(0);
@@ -172,13 +217,64 @@ function Card({
         <span className="meta">
           {places > 1 && (at === 0 ? `In ${places} places` : `Place ${at} of ${places}`)}
         </span>
-        <button type="button" className="more" onClick={stop(() => setMore((v) => !v))}>
+        <span className="foot-actions">
+          <button type="button" className="more" onClick={stop(() => {
+              setReporting((v) => !v);
+              setMore(false);
+            })}>
+            This is wrong
+          </button>
+        <button type="button" className="more" onClick={stop(() => {
+            setMore((v) => !v);
+            setReporting(false);
+          })}>
           {more ? "Hide rule" : "See rule"}
           <span className={`chevron ${more ? "chevron-up" : ""}`}>
             <Icon d={CHEVRON} size={12} />
           </span>
         </button>
+        </span>
       </footer>
+
+      {reporting && (
+        <div className="report" onClick={(event) => event.stopPropagation()}>
+          <p className="report-title">What's wrong with it?</p>
+          <div className="report-reasons">
+            {WRONG_REASONS.map((reason) => (
+              <button
+                key={reason}
+                type="button"
+                className={`chip ${why === reason ? "chip-on" : ""}`}
+                onClick={() => setWhy(reason)}
+              >
+                {reason}
+              </button>
+            ))}
+          </div>
+          <textarea
+            className="report-note"
+            rows={2}
+            placeholder="Optional: what should it have done?"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+          <div className="report-actions">
+            <button type="button" className="more" onClick={() => setReporting(false)}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="fix"
+              onClick={() => {
+                onReport(toReport(item, why, note.trim()));
+                leave();
+              }}
+            >
+              Save report
+            </button>
+          </div>
+        </div>
+      )}
 
       {more && (
         <dl className="details">
@@ -229,6 +325,8 @@ function App() {
   // page, but Refresh should still mean "check my selection again".
   const [requested, setRequested] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const [reports, setReports] = useState<Report[]>([]);
+  const [reportsCopied, setReportsCopied] = useState(false);
   const startedAt = useRef(0);
 
   const scan = (selectionOnly: boolean) => {
@@ -253,12 +351,15 @@ function App() {
         setLoaded(true);
         const wait = Math.max(0, MIN_SPIN_MS - (Date.now() - startedAt.current));
         window.setTimeout(() => setScanning(false), wait);
+      } else if (message.kind === "reports") {
+        setReports(message.reports);
       } else if (message.kind === "error") {
         setError(message.message);
         setScanning(false);
       }
     };
     window.addEventListener("message", onMessage);
+    post({ kind: "reports-load" });
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
@@ -340,6 +441,7 @@ function App() {
             item={item}
             index={index}
             onDone={(id) => setHandled((prev) => [...prev, id])}
+            onReport={(report) => post({ kind: "report-add", report })}
           />
         ))}
 
@@ -357,6 +459,30 @@ function App() {
           </div>
         )}
       </div>
+
+      {reports.length > 0 && (
+        <footer className="reports-bar">
+          <span>
+            <strong>{reports.length}</strong> marked wrong
+          </span>
+          <span className="reports-actions">
+            <button
+              type="button"
+              className="more"
+              onClick={async () => {
+                if (!(await copyText(reportsAsText(reports)))) return;
+                setReportsCopied(true);
+                window.setTimeout(() => setReportsCopied(false), 1800);
+              }}
+            >
+              {reportsCopied ? "Copied" : "Copy to share"}
+            </button>
+            <button type="button" className="more" onClick={() => post({ kind: "reports-clear" })}>
+              Clear
+            </button>
+          </span>
+        </footer>
+      )}
     </main>
   );
 }

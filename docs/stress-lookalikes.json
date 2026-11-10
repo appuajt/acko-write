@@ -1,0 +1,220 @@
+[
+ {
+  "text": "Lakhs of drivers trust ACKO",
+  "why": "\"lakhs\" with no number in front is not an amount"
+ },
+ {
+  "text": "Do you have ₹20 lakh to pay for hospital bills?",
+  "why": "main-verb \"have\" can't contract"
+ },
+ {
+  "text": "Compare 5-star rated plans",
+  "why": "digit-hyphen-word is not a range"
+ },
+ {
+  "text": "Enter your 10-digit mobile number",
+  "type": "helper",
+  "why": "digit-hyphen-word is not a range"
+ },
+ {
+  "text": "Call 1800-266-2256 for help",
+  "why": "phone number, not a range"
+ },
+ {
+  "text": "Your policy ID is ACK-2026-1234",
+  "why": "an ID, not a range or date"
+ },
+ {
+  "text": "Your two-wheeler policy renews on 24 Jun",
+  "why": "\"two-wheeler\" is a word, not a spelled number"
+ },
+ {
+  "text": "No one else can see this",
+  "why": "\"one\" as a pronoun"
+ },
+ {
+  "text": "Choose one of these plans",
+  "why": "\"one\" as a pronoun"
+ },
+ {
+  "text": "We'll update you by 6:00 PM today",
+  "why": "already correct"
+ },
+ {
+  "text": "Available 9 AM to 7 PM, Monday to Saturday",
+  "why": "already correct"
+ },
+ {
+  "text": "Your premium is ₹8,400 (including GST)",
+  "why": "bracket with essential data"
+ },
+ {
+  "text": "Email (optional)",
+  "type": "helper",
+  "why": "(optional) is a standard tag"
+ },
+ {
+  "text": "No Claim Bonus (NCB) protects your discount",
+  "why": "bracket clarifying an abbreviation"
+ },
+ {
+  "text": "We're here 24/7",
+  "why": "slash is not a range"
+ },
+ {
+  "text": "Plans start at ₹5,999 per year",
+  "why": "already correct"
+ },
+ {
+  "text": "Pay in 3 steps",
+  "type": "cta",
+  "why": "numbers for speed and effort"
+ },
+ {
+  "text": "Hospital cash of ₹2,000 per day",
+  "why": "already correct"
+ },
+ {
+  "text": "Check what's covered",
+  "type": "cta",
+  "why": "the guide's own button"
+ },
+ {
+  "text": "Sorry, we couldn't cancel your tests. We'll rebook them within 24 hours.",
+  "type": "error",
+  "why": "sorry without but; has a next step"
+ },
+ {
+  "text": "The doctor will call you within 30 minutes.",
+  "why": "future passive avoided; timeline given"
+ },
+ {
+  "text": "Your policy was issued on 3 Jun 2026",
+  "why": "finished passive is fine"
+ },
+ {
+  "text": "Visit acko.com to renew",
+  "why": "lowercase acko inside a web address"
+ },
+ {
+  "text": "Write to help@acko.com",
+  "why": "lowercase acko inside an email"
+ },
+ {
+  "text": "Thanks for choosing ACKO",
+  "why": "ACKO with no \"you\" in the sentence"
+ },
+ {
+  "text": "ACKO Platinum Health Plan covers you from day 1",
+  "why": "product name, not the company acting"
+ },
+ {
+  "text": "Please wait while we confirm your payment",
+  "type": "loading",
+  "why": "asking someone to wait is a good use of please"
+ },
+ {
+  "text": "Please upload a clearer photo",
+  "type": "error",
+  "why": "asking for effort is a good use of please"
+ },
+ {
+  "text": "Pay ₹12,000 before 15 Jun 2026",
+  "why": "already correct"
+ },
+ {
+  "text": "Cover for 2 adults and 1 child",
+  "why": "numerals"
+ },
+ {
+  "text": "Includes 24x7 roadside assistance",
+  "why": "already correct"
+ },
+ {
+  "text": "IDV of ₹6.2L",
+  "why": "uppercase L is the right abbreviation"
+ },
+ {
+  "text": "Welcome to ACKO!",
+  "type": "heading",
+  "why": "the guide's own example of a light moment"
+ },
+ {
+  "text": "Get 20% off before Sunday!",
+  "why": "the guide's own promotional example"
+ },
+ {
+  "text": "We rebook your trip free of charge",
+  "why": "rebook is an ACKO word"
+ },
+ {
+  "text": "Your claim ID is CLM-48210",
+  "why": "an ID"
+ },
+ {
+  "text": "Tell us what happened",
+  "type": "cta",
+  "why": "plain button"
+ },
+ {
+  "text": "View policy",
+  "type": "cta",
+  "why": "the guide's own button"
+ },
+ {
+  "text": "Upload your PAN card",
+  "type": "heading",
+  "why": "the guide's own heading"
+ },
+ {
+  "text": "Your claim is under review",
+  "type": "heading",
+  "why": "the guide's own heading"
+ },
+ {
+  "text": "Get the ACKO Platinum Health Plan",
+  "type": "heading",
+  "why": "proper nouns stay capitalised"
+ },
+ {
+  "text": "Hospitalisation of John Turnus",
+  "type": "heading",
+  "why": "a name inside a heading"
+ },
+ {
+  "text": "Add a nominee",
+  "type": "heading",
+  "why": "the guide's own heading"
+ },
+ {
+  "text": "We'll send you an OTP",
+  "why": "acronym"
+ },
+ {
+  "text": "Premium: ₹8,400 a year",
+  "type": "helper",
+  "why": "label with figures"
+ },
+ {
+  "text": "Cashless treatment at 11,300+ hospitals",
+  "why": "figures with plus"
+ },
+ {
+  "text": "Your claim has been paid",
+  "why": "finished passive is fine"
+ },
+ {
+  "text": "ACKO customers unlock even more. The good news? You're just one policy away!",
+  "type": "subtext",
+  "why": "promotional onboarding copy, not a claim or payment"
+ },
+ {
+  "text": "12d : 23h : 12m : 01s",
+  "why": "a countdown timer, not a phrase with a stray space"
+ },
+ {
+  "text": "Buy a policy and unlock rewards!",
+  "type": "heading",
+  "why": "promotional, mentions a policy without confirming one"
+ }
+]

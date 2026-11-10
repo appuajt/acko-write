@@ -101,16 +101,16 @@ function runFlags(
 }
 
 export const checkSimplerWords: CheckFn = (text) =>
-  runSwaps(text, SIMPLER_WORDS, "simpler-word", "word-choice", "suggestion", "Readability > Choose simpler words");
+  runSwaps(text, SIMPLER_WORDS, "simpler-word", "word-choice", "suggestion", "Accessibility and inclusion > Readability > Choose the shorter, simpler word");
 
 export const checkBritishSpelling: CheckFn = (text) =>
-  runSwaps(text, BRITISH_SPELLING, "british-spelling", "word-choice", "warning", "Grammar > Use British English spelling");
+  runSwaps(text, BRITISH_SPELLING, "british-spelling", "word-choice", "warning", "Foundations > Grammar and style > Use British English spelling");
 
 export const checkInclusiveLanguage: CheckFn = (text) =>
   runSwaps(text, INCLUSIVE_SWAPS, "inclusive", "inclusive", "warning", "Accessibility and inclusion > Inclusive language");
 
 export const checkBannedPhrases: CheckFn = (text) =>
-  runFlags(text, BANNED_PHRASES, "banned-phrase", "word-choice", "error", "Universal writing rules > We never");
+  runFlags(text, BANNED_PHRASES, "banned-phrase", "word-choice", "error", "Foundations > Universal writing rules > We never");
 
 /** Inherently claims about someone, whatever the sentence around them says. */
 const ALWAYS_A_CLAIM = new Set(["most trusted", "most comprehensive", "number 1"]);
@@ -178,7 +178,7 @@ export const checkSuperlatives: CheckFn = (text) => {
           message: claim
             ? flag.message
             : `"${match[0]}" is a vague superlative — usually fine as marketing copy, as long as it isn't a claim you'd have to prove`,
-          guideRef: "Compliance > Words to avoid",
+          guideRef: "Foundations > Words and phrases > Compliance: words to avoid",
           start,
           end,
           text: match[0],
@@ -191,10 +191,10 @@ export const checkSuperlatives: CheckFn = (text) => {
 };
 
 export const checkThirdPerson: CheckFn = (text) =>
-  runFlags(text, THIRD_PERSON, "third-person", "voice", "warning", "Universal writing rules > Write in second person");
+  runFlags(text, THIRD_PERSON, "third-person", "voice", "warning", "Foundations > Grammar and style > Write directly to the user");
 
 export const checkBlameLanguage: CheckFn = (text) =>
-  runFlags(text, BLAME_PHRASES, "blame", "voice", "error", "Universal writing rules > Never blame the user");
+  runFlags(text, BLAME_PHRASES, "blame", "voice", "error", "Foundations > Universal writing rules > We never");
 
 /** Where there's room to explain a term: running copy and explainer pages. A
  *  button, search suggestion, heading, alert or helper line has no space for a
@@ -202,8 +202,34 @@ export const checkBlameLanguage: CheckFn = (text) =>
 const ROOM_TO_EXPLAIN: ContentType[] = ["generic", "body"];
 
 /** Flags jargon used without a plain-English explanation anywhere in the same copy. */
+/** Words too common to show a definition is present. */
+const FILLER = new Set(["the", "that", "this", "with", "from", "your", "you", "are", "often", "like", "before", "after", "when", "what", "have", "will", "they", "them", "into", "rest"]);
+
+/** The content words of a definition, as 4-letter stems — enough to recognise
+ *  "pay" / "pays" / "paying" without a stemmer. */
+function stems(value: string): Set<string> {
+  const words = value.toLowerCase().match(/[a-z]{3,}/g) ?? [];
+  return new Set(words.filter((word) => !FILLER.has(word)).map((word) => word.slice(0, 4)));
+}
+
+/** A term counts as explained when the copy already uses enough of its
+ *  definition's words: "you'll need to pay ₹2,000 because your policy has a
+ *  deductible. We'll cover the remaining approved amount" explains deductible
+ *  without ever saying "deductible is". */
+function explainedInContext(text: string, term: string, plain: string): boolean {
+  const defined = stems(plain);
+  const present = stems(text.toLowerCase().replace(term.toLowerCase(), " "));
+  let shared = 0;
+  for (const stem of defined) if (present.has(stem)) shared += 1;
+  return shared >= 2;
+}
+
+/** Too short to carry an explanation: a label or a heading has no room for one. */
+const MIN_WORDS_TO_EXPLAIN = 6;
+
 export const checkTerminology: CheckFn = (text, contentType) => {
   if (!ROOM_TO_EXPLAIN.includes(contentType)) return [];
+  if (text.trim().split(/\s+/).length < MIN_WORDS_TO_EXPLAIN) return [];
   const findings: Finding[] = [];
   const lower = text.toLowerCase();
   for (const [term, plain] of Object.entries(NEEDS_EXPLAINING)) {
@@ -219,14 +245,14 @@ export const checkTerminology: CheckFn = (text, contentType) => {
       // the definition is already sitting next to it, e.g. one we inserted
       new RegExp(`${term.toLowerCase().replace(/[-\s]/g, "[-\\s]")}\\s*\\(`).test(lower) ||
       lower.includes(plain.toLowerCase());
-    if (explained) continue;
+    if (explained || explainedInContext(text, term, plain)) continue;
     findings.push(
       makeFinding({
         ruleId: `terminology:${term}`,
         category: "terminology",
         severity: "suggestion",
         message: `Explain "${match[0]}" the first time you use it — the guide defines it as "${plain.charAt(0).toLowerCase()}${plain.slice(1)}"`,
-        guideRef: "Insurance terminology > Terms that need explanation",
+        guideRef: "Foundations > Words and phrases > Insurance terms that need explanation",
         start: match.index,
         end: match.index + match[0].length,
         text: match[0],

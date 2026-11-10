@@ -1,0 +1,26 @@
+[
+  {
+    "text": "I want an update on my claim",
+    "reason": "The guide's own example is 7 words; the same page says buttons are six words at most."
+  },
+  {
+    "text": "Your claim is approved. ₹12,000 will be transferred to your bank account.",
+    "reason": "Passive, though the guide lists \"₹12,000 will be transferred to your account\" as something to avoid."
+  },
+  {
+    "text": "We couldn't approve your cashless request. Your documents were outdated.",
+    "reason": "No recovery path, though the guide says every error must give one."
+  },
+  {
+    "text": "Sorry, we couldn't cancel your medical tests. The doctor was unavailable.",
+    "reason": "No recovery path, though the guide says every error must give one."
+  },
+  {
+    "text": "We'll update you soon",
+    "reason": "\"soon\" is vague; the guide says elsewhere to give a number. Its own Avoid is \"We will update you soon\"."
+  },
+  {
+    "text": "₹4,500 is not covered because consumables are not included in your policy.",
+    "reason": "\"is not\" and \"are not\" left uncontracted. Contractions are a \"Could be better\" suggestion, not a hard rule, so this is fine."
+  }
+]

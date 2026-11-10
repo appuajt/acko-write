@@ -1,6 +1,7 @@
 import { classify, type Classified } from "./classify";
 import { splitLines } from "./lines";
-import type { ScannedString, Target, ToPlugin, ToUi } from "./messages";
+import { placeBySection, type Placed, type Placement } from "./layout";
+import type { Report, ScannedString, Target, ToPlugin, ToUi } from "./messages";
 
 /** ACKO's content style guide. */
 const GUIDE_URL = "https://appuajt.github.io/acko-content-design-system/";
@@ -18,6 +19,30 @@ function textNodesIn(roots: readonly SceneNode[]): TextNode[] {
     }
   }
   return found;
+}
+
+/** Type size of the first character, which is what a reader sees first. */
+function sizeOf(node: TextNode): number | null {
+  try {
+    const size = node.fontSize;
+    if (typeof size === "number") return size;
+    const first = node.getRangeFontSize(0, 1);
+    return typeof first === "number" ? first : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Frame, section or page names that say the screen sits early in a journey, where
+ *  a new customer is meeting insurance terms for the first time. Anywhere else the
+ *  tool assumes the terms are known and doesn't ask for them to be explained. */
+const EARLY_JOURNEY = /\b(onboard\w*|buy\w*|purchase|quote|explainer|learn|welcome|sign[-\s]?up|journey|plan details?|pdp|checkout|get started)\b/i;
+
+function inEarlyJourney(node: BaseNode): boolean {
+  for (let current: BaseNode | null = node; current && current.type !== "DOCUMENT"; current = current.parent) {
+    if (EARLY_JOURNEY.test(current.name)) return true;
+  }
+  return false;
 }
 
 /** Nearby copy shown as context. Capped so one long bullet list can't swamp it. */
@@ -50,13 +75,18 @@ function scan(selectionOnly: boolean): void {
     else frames.set(key, [node]);
   }
 
-  // A screen is the top-level frame a layer sits in. A screen holding a single
-  // text layer says something about that layer on its own.
-  const screenTexts = new Map<string, number>();
-  const aloneOnScreen = (node: TextNode): boolean => {
+  // A screen is the top-level frame a layer sits in.
+  const topFrameOf = (node: TextNode): (BaseNode & ChildrenMixin) | null => {
     let top: BaseNode = node;
     while (top.parent && top.parent.type !== "PAGE" && top.parent.type !== "DOCUMENT") top = top.parent;
-    if (top === node || !("findAllWithCriteria" in top)) return false;
+    return top === node || !("findAllWithCriteria" in top) ? null : (top as BaseNode & ChildrenMixin);
+  };
+
+  // A screen holding a single text layer says something about that layer alone.
+  const screenTexts = new Map<string, number>();
+  const aloneOnScreen = (node: TextNode): boolean => {
+    const top = topFrameOf(node);
+    if (!top) return false;
     let count = screenTexts.get(top.id);
     if (count === undefined) {
       count = top.findAllWithCriteria({ types: ["TEXT"] }).filter((t) => t.characters.trim() !== "").length;
@@ -68,12 +98,56 @@ function scan(selectionOnly: boolean): void {
   // Classifying walks up the layer tree, so remember each answer rather than
   // repeating it for every sibling that asks.
   const classified = new Map<string, Classified>();
-  const read = (node: TextNode): Classified => {
+  const readByName = (node: TextNode): Classified => {
     const known = classified.get(node.id);
     if (known) return known;
     const fresh = classify(node, aloneOnScreen(node));
     classified.set(node.id, fresh);
     return fresh;
+  };
+
+  // Name and wording can't always tell a subheading from a paragraph, but where
+  // the text sits can: under a section header it's subtext, under the page or
+  // modal title it's a paragraph. Worked out once per screen.
+  const placements = new Map<string, Map<string, Placement>>();
+  const placementOf = (node: TextNode): Placement | undefined => {
+    const top = topFrameOf(node);
+    if (!top) return undefined;
+    let placed = placements.get(top.id);
+    if (!placed) {
+      const items: Placed[] = [];
+      for (const text of top.findAllWithCriteria({ types: ["TEXT"] })) {
+        const box = text.absoluteBoundingBox;
+        const fontSize = sizeOf(text);
+        if (!box || fontSize === null || text.characters.trim() === "") continue;
+        items.push({
+          id: text.id,
+          contentType: readByName(text).contentType,
+          text: brief(text.characters).slice(0, 40),
+          x: box.x,
+          y: box.y,
+          width: box.width,
+          height: box.height,
+          fontSize,
+        });
+      }
+      placed = placeBySection(items);
+      placements.set(top.id, placed);
+    }
+    return placed.get(node.id);
+  };
+
+  const read = (node: TextNode): Classified => {
+    const byName = readByName(node);
+    const placement = placementOf(node);
+    if (!placement) return byName;
+    const where = placement.kind === "section" ? "section header" : "page title";
+    return {
+      contentType: placement.contentType,
+      role: placement.contentType,
+      source: "layout",
+      matchedName: `it sits directly under the ${where} “${placement.under}”`,
+    };
   };
 
   const strings: ScannedString[] = [];
@@ -85,6 +159,7 @@ function scan(selectionOnly: boolean): void {
     if (lines.length === 0) continue;
 
     const { contentType, role, source, matchedName, notBold } = read(node);
+    const early = inEarlyJourney(node);
 
     const siblings = (frames.get(frameOf.get(node.id) ?? "page") ?? []).filter(
       (other) => other.id !== node.id,
@@ -108,6 +183,7 @@ function scan(selectionOnly: boolean): void {
         notBold,
         context: context.slice(0, 4),
         skipRules: frameHasCta ? ["state:no-next-step"] : [],
+        earlyJourney: early,
       });
     }
   }
@@ -212,11 +288,32 @@ async function reveal(target: Target): Promise<void> {
 
 figma.showUI(__html__, { width: 380, height: 640, themeColors: true });
 
+/** "This is wrong" reports live in Figma's own storage, so they survive closing
+ *  the plugin and never leave this machine until someone copies them out. */
+const REPORTS_KEY = "wright-reports";
+
+async function readReports(): Promise<Report[]> {
+  const saved = await figma.clientStorage.getAsync(REPORTS_KEY);
+  return Array.isArray(saved) ? saved : [];
+}
+
+async function sendReports(change?: (all: Report[]) => Report[]): Promise<void> {
+  let reports = await readReports();
+  if (change) {
+    reports = change(reports);
+    await figma.clientStorage.setAsync(REPORTS_KEY, reports);
+  }
+  send({ kind: "reports", reports });
+}
+
 figma.ui.onmessage = async (message: ToPlugin) => {
   if (message.kind === "scan") scan(message.selectionOnly);
   else if (message.kind === "apply") await applyFix(message.id, message.targets, message.text);
   else if (message.kind === "reveal") await reveal(message.target);
   else if (message.kind === "open-guide") figma.openExternal(GUIDE_URL);
+  else if (message.kind === "reports-load") await sendReports();
+  else if (message.kind === "report-add") await sendReports((all) => [...all, message.report]);
+  else if (message.kind === "reports-clear") await sendReports(() => []);
   else if (message.kind === "resize") figma.ui.resize(message.width, message.height);
 };
 

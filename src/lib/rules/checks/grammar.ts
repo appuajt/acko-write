@@ -93,6 +93,69 @@ export const checkAgreement: CheckFn = (text) => {
   return findings;
 };
 
+/* ── Subject and verb ───────────────────────────────────────────────────── */
+
+/** Copy that is a fragment by design: a button, a link or a heading isn't a
+ *  sentence, so "We receives" is only worth flagging in running copy. */
+const FRAGMENT_TYPES = new Set(["cta", "link", "heading", "loading"]);
+
+const SUBJECTS = new Set(["i", "we", "you", "they"]);
+
+/** The wrong form of be/have/do after each subject, and what it should be. */
+const WRONG_AUX: Record<string, Record<string, string>> = {
+  we: { is: "are", was: "were", has: "have", does: "do" },
+  you: { is: "are", was: "were", has: "have", does: "do" },
+  they: { is: "are", was: "were", has: "have", does: "do" },
+  i: { is: "am", are: "am", has: "have", does: "do" },
+};
+
+/**
+ * "We receives it", "They has a policy". Only a plain pronoun at the start of a
+ * sentence, followed straight away by a verb the tagger is sure about. A noun
+ * subject ("Our team need…") is left alone — that's where the tagger guesses.
+ */
+export const checkSubjectVerb: CheckFn = (text, contentType) => {
+  const findings: Finding[] = [];
+  if (FRAGMENT_TYPES.has(contentType)) return findings;
+
+  let sentences: { terms: Term[] }[];
+  try {
+    sentences = nlp(text).json({ offset: true }) as unknown as { terms: Term[] }[];
+  } catch {
+    return findings;
+  }
+
+  for (const { terms } of sentences) {
+    if (terms.length < 3) continue;
+    const [subject, verb] = terms;
+    if (!SUBJECTS.has(subject.normal) || !verb.tags.includes("Verb") || verb.tags.includes("Noun")) continue;
+
+    let fix = WRONG_AUX[subject.normal]?.[verb.normal];
+    if (!fix && /[^s]s$/.test(verb.normal) && !["is", "was", "has", "does"].includes(verb.normal)) {
+      // A verb in its "-s" form after I/we/you/they: go back to the base form.
+      const base = nlp(verb.normal).verbs().toInfinitive().text().trim();
+      if (base && base !== verb.normal) fix = base;
+    }
+    if (!fix) continue;
+
+    findings.push(
+      makeFinding({
+        ruleId: "grammar:subject-verb",
+        category: "grammar",
+        severity: "error",
+        message: `"${subject.text} ${verb.text}" doesn't agree — use "${subject.text} ${fix}"`,
+        guideRef: GUIDE_REF,
+        start: verb.offset.start,
+        end: verb.offset.start + verb.offset.length,
+        text: verb.text,
+        suggestion: matchCase(verb.text, fix),
+        autoFixable: false,
+      }),
+    );
+  }
+  return findings;
+};
+
 /* ── a / an ─────────────────────────────────────────────────────────────── */
 
 /** Starts with a vowel letter but a consonant sound: "a user", "a one-time". */
@@ -240,7 +303,7 @@ export const checkPermissionArticle: CheckFn = (text) => {
           category: "word-choice",
           severity: "suggestion",
           message: `"${verb.text} ${noun.text}" reads cleaner without "the"`,
-          guideRef: "UX writing principles > Be concise",
+          guideRef: "UX writing > UX writing principles > 3. Be concise",
           start,
           end: start + article.offset.length + 1,
           text: text.slice(start, start + article.offset.length + 1),

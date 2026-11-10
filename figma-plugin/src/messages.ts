@@ -54,6 +54,32 @@ export interface ScannedString {
   context: string[];
   /** Rules already satisfied by something else in the same frame. */
   skipRules: string[];
+  /** On a screen from a buying or onboarding journey, where jargon gets explained. */
+  earlyJourney: boolean;
+}
+
+/** Why someone said a suggestion was wrong. */
+export const WRONG_REASONS = [
+  "Wrong kind of copy",
+  "Bad suggestion",
+  "Rule doesn't apply here",
+  "Not actually an error",
+] as const;
+
+/** A suggestion someone marked "This is wrong", with everything needed to
+ *  reproduce it later and turn it into a permanent test. */
+export interface Report {
+  when: string;
+  copy: string;
+  suggestion: string | null;
+  urgency: Severity;
+  reasons: Reason[];
+  treatedAs: string;
+  treatedFrom: string | null;
+  notBold: string | null;
+  nearby: string[];
+  why: string;
+  note: string;
 }
 
 export type ToUi =
@@ -65,6 +91,7 @@ export type ToUi =
       strings: ScannedString[];
     }
   | { kind: "applied"; id: string; count: number }
+  | { kind: "reports"; reports: Report[] }
   | { kind: "error"; message: string };
 
 export type ToPlugin =
@@ -72,4 +99,7 @@ export type ToPlugin =
   | { kind: "apply"; id: string; targets: Target[]; text: string }
   | { kind: "reveal"; target: Target }
   | { kind: "open-guide" }
+  | { kind: "reports-load" }
+  | { kind: "report-add"; report: Report }
+  | { kind: "reports-clear" }
   | { kind: "resize"; width: number; height: number };

@@ -1,0 +1,1496 @@
+[
+ {
+  "section": "voice-tone",
+  "rule": "Assuring",
+  "kind": "use",
+  "text": "Your claim has been submitted. We'll review the details and update you by tomorrow."
+ },
+ {
+  "section": "voice-tone",
+  "rule": "Assuring",
+  "kind": "avoid",
+  "text": "Woohoo! Your claim journey has started."
+ },
+ {
+  "section": "voice-tone",
+  "rule": "Plainspoken",
+  "kind": "use",
+  "text": "You'll need to pay ₹2,000 because your policy has a deductible. We'll cover the remaining approved amount."
+ },
+ {
+  "section": "voice-tone",
+  "rule": "Plainspoken",
+  "kind": "avoid",
+  "text": "Applicable deductible shall be borne by the insured as stated in the policy."
+ },
+ {
+  "section": "voice-tone",
+  "rule": "Insightful",
+  "kind": "use",
+  "text": "Your PUC expires in 3 days. Renew it now to avoid a fine."
+ },
+ {
+  "section": "voice-tone",
+  "rule": "Insightful",
+  "kind": "avoid",
+  "text": "Your PUC is about to expire soon. Take action immediately!"
+ },
+ {
+  "section": "voice-tone",
+  "rule": "Transparent",
+  "kind": "use",
+  "text": "₹4,500 is not covered because consumables are not included in your policy."
+ },
+ {
+  "section": "voice-tone",
+  "rule": "Transparent",
+  "kind": "avoid",
+  "text": "Certain charges may be payable by you."
+ },
+ {
+  "section": "surfaces",
+  "rule": "Landing pages",
+  "kind": "use",
+  "text": "Answer the question the user is already asking, \"Will this actually cover me?\", before they have to scroll to find it"
+ },
+ {
+  "section": "surfaces",
+  "rule": "Landing pages",
+  "kind": "avoid",
+  "text": "Leading with ACKO's awards and recognitions before explaining what the product does"
+ },
+ {
+  "section": "lexicon",
+  "rule": "Introduce terms before abbreviating",
+  "kind": "use",
+  "text": "\"No Claim Bonus (NCB)\" on first mention, then \"NCB\""
+ },
+ {
+  "section": "lexicon",
+  "rule": "Introduce terms before abbreviating",
+  "kind": "use",
+  "text": "\"Pre-existing disease (PED)\" on first mention, then \"PED\""
+ },
+ {
+  "section": "lexicon",
+  "rule": "Introduce terms before abbreviating",
+  "kind": "avoid",
+  "text": "NCB, IDV, and PED without any explanation"
+ },
+ {
+  "section": "lexicon",
+  "rule": "Introduce terms before abbreviating",
+  "kind": "avoid",
+  "text": "IDV set at ₹6.2L (dropping \"Insured Declared Value\" on first use)"
+ },
+ {
+  "section": "lexicon",
+  "rule": "Compliance: words to avoid",
+  "kind": "use",
+  "text": "India's #1 rated insurance app (if officially awarded)"
+ },
+ {
+  "section": "lexicon",
+  "rule": "Compliance: words to avoid",
+  "kind": "use",
+  "text": "Best Digital Insurance, 2025 (if officially awarded)"
+ },
+ {
+  "section": "lexicon",
+  "rule": "Compliance: words to avoid",
+  "kind": "avoid",
+  "text": "We are the best"
+ },
+ {
+  "section": "lexicon",
+  "rule": "Compliance: words to avoid",
+  "kind": "avoid",
+  "text": "We are the most trusted, fastest, most comprehensive"
+ },
+ {
+  "section": "ux-principles",
+  "rule": "1. Check if copy is required",
+  "kind": "use",
+  "text": "Use a progress bar to show step position instead of \"Step 2 of 4\""
+ },
+ {
+  "section": "ux-principles",
+  "rule": "1. Check if copy is required",
+  "kind": "avoid",
+  "text": "Adding a paragraph to explain what a clearly labelled toggle does"
+ },
+ {
+  "section": "ux-principles",
+  "rule": "2. Be very clear",
+  "kind": "use",
+  "text": "Your deductible is ₹2,000: this is the amount you pay before we cover the rest."
+ },
+ {
+  "section": "ux-principles",
+  "rule": "2. Be very clear",
+  "kind": "avoid",
+  "text": "Applicable deductible: ₹2,000"
+ },
+ {
+  "section": "ux-principles",
+  "rule": "3. Be concise",
+  "kind": "use",
+  "text": "Upload your PAN card"
+ },
+ {
+  "section": "ux-principles",
+  "rule": "3. Be concise",
+  "kind": "use",
+  "text": "\"Use\" not \"utilise\""
+ },
+ {
+  "section": "ux-principles",
+  "rule": "3. Be concise",
+  "kind": "avoid",
+  "text": "Please upload a copy of your PAN card document in order to proceed"
+ },
+ {
+  "section": "ux-principles",
+  "rule": "3. Be concise",
+  "kind": "avoid",
+  "text": "\"In the event that\" instead of \"if\""
+ },
+ {
+  "section": "ux-principles",
+  "rule": "4. Be useful",
+  "kind": "use",
+  "text": "Payment failed. Check your card details and try again, or use a different payment method."
+ },
+ {
+  "section": "ux-principles",
+  "rule": "4. Be useful",
+  "kind": "avoid",
+  "text": "Payment failed."
+ },
+ {
+  "section": "ux-principles",
+  "rule": "5. Be conversational",
+  "kind": "use",
+  "text": "We'll send you a reminder 3 days before your policy expires."
+ },
+ {
+  "section": "ux-principles",
+  "rule": "5. Be conversational",
+  "kind": "avoid",
+  "text": "A reminder notification shall be dispatched to the insured 3 days prior to policy expiry."
+ },
+ {
+  "section": "ux-principles",
+  "rule": "6. Be the brand",
+  "kind": "use",
+  "text": "Your documents are verified. You're covered from today."
+ },
+ {
+  "section": "ux-principles",
+  "rule": "6. Be the brand",
+  "kind": "avoid",
+  "text": "Congratulations! You're now protected against life's uncertainties! 🎉"
+ },
+ {
+  "section": "ctas",
+  "rule": "Write from the user's point of view",
+  "kind": "use",
+  "text": "See my recommended plan"
+ },
+ {
+  "section": "ctas",
+  "rule": "Write from the user's point of view",
+  "kind": "use",
+  "text": "I want an update on my claim"
+ },
+ {
+  "section": "ctas",
+  "rule": "Write from the user's point of view",
+  "kind": "avoid",
+  "text": "Access your plan recommendations"
+ },
+ {
+  "section": "ctas",
+  "rule": "Write from the user's point of view",
+  "kind": "avoid",
+  "text": "Initiate a claim update request"
+ },
+ {
+  "section": "ctas",
+  "rule": "Keep it short",
+  "kind": "use",
+  "text": "Renew now"
+ },
+ {
+  "section": "ctas",
+  "rule": "Keep it short",
+  "kind": "use",
+  "text": "Download policy"
+ },
+ {
+  "section": "ctas",
+  "rule": "Keep it short",
+  "kind": "use",
+  "text": "Add vehicle"
+ },
+ {
+  "section": "ctas",
+  "rule": "Keep it short",
+  "kind": "avoid",
+  "text": "Click here to renew your policy"
+ },
+ {
+  "section": "ctas",
+  "rule": "Keep it short",
+  "kind": "avoid",
+  "text": "Download a copy of your policy document"
+ },
+ {
+  "section": "ctas",
+  "rule": "Keep it short",
+  "kind": "avoid",
+  "text": "Click the button to add your vehicle"
+ },
+ {
+  "section": "ctas",
+  "rule": "Sentence case, always",
+  "kind": "use",
+  "text": "Transfer to ACKO"
+ },
+ {
+  "section": "ctas",
+  "rule": "Sentence case, always",
+  "kind": "use",
+  "text": "Get a quote"
+ },
+ {
+  "section": "ctas",
+  "rule": "Sentence case, always",
+  "kind": "avoid",
+  "text": "Transfer To ACKO"
+ },
+ {
+  "section": "ctas",
+  "rule": "Sentence case, always",
+  "kind": "avoid",
+  "text": "RENEW NOW"
+ },
+ {
+  "section": "ctas",
+  "rule": "No punctuation",
+  "kind": "use",
+  "text": "Let's get started"
+ },
+ {
+  "section": "ctas",
+  "rule": "No punctuation",
+  "kind": "use",
+  "text": "Check what's covered"
+ },
+ {
+  "section": "ctas",
+  "rule": "No punctuation",
+  "kind": "avoid",
+  "text": "Get started!"
+ },
+ {
+  "section": "ctas",
+  "rule": "No punctuation",
+  "kind": "avoid",
+  "text": "Renew now."
+ },
+ {
+  "section": "ctas",
+  "rule": "Use numbers for speed and effort",
+  "kind": "use",
+  "text": "Renew in 2 mins"
+ },
+ {
+  "section": "ctas",
+  "rule": "Use numbers for speed and effort",
+  "kind": "use",
+  "text": "Done in 3 steps"
+ },
+ {
+  "section": "ctas",
+  "rule": "Use numbers for speed and effort",
+  "kind": "avoid",
+  "text": "Renew quickly"
+ },
+ {
+  "section": "ctas",
+  "rule": "Use numbers for speed and effort",
+  "kind": "avoid",
+  "text": "Done in minutes"
+ },
+ {
+  "section": "headers",
+  "rule": "Sentence case, always",
+  "kind": "use",
+  "text": "Your claim is under review"
+ },
+ {
+  "section": "headers",
+  "rule": "Sentence case, always",
+  "kind": "use",
+  "text": "Get the ACKO Platinum Health Plan"
+ },
+ {
+  "section": "headers",
+  "rule": "Sentence case, always",
+  "kind": "avoid",
+  "text": "Your Claim Is Under Review"
+ },
+ {
+  "section": "headers",
+  "rule": "Sentence case, always",
+  "kind": "avoid",
+  "text": "Get The Acko Platinum Health Plan"
+ },
+ {
+  "section": "headers",
+  "rule": "No full stop at the end",
+  "kind": "use",
+  "text": "Upload your PAN card"
+ },
+ {
+  "section": "headers",
+  "rule": "No full stop at the end",
+  "kind": "use",
+  "text": "Already have a plan? Switch to ACKO."
+ },
+ {
+  "section": "headers",
+  "rule": "No full stop at the end",
+  "kind": "avoid",
+  "text": "Upload your PAN card."
+ },
+ {
+  "section": "headers",
+  "rule": "No full stop at the end",
+  "kind": "avoid",
+  "text": "Already have a plan? Switch to ACKO"
+ },
+ {
+  "section": "headers",
+  "rule": "Stay under 2 lines",
+  "kind": "use",
+  "text": "Your policy is active"
+ },
+ {
+  "section": "headers",
+  "rule": "Stay under 2 lines",
+  "kind": "avoid",
+  "text": "Your policy has been activated and is now ready for you to use across all your healthcare needs"
+ },
+ {
+  "section": "headers",
+  "rule": "Don't depend on the subtext",
+  "kind": "use",
+  "text": "We need your Aadhaar to verify your identity"
+ },
+ {
+  "section": "headers",
+  "rule": "Don't depend on the subtext",
+  "kind": "avoid",
+  "text": "Heading: One more thing Subtext: We need your Aadhaar to verify your identity"
+ },
+ {
+  "section": "headers",
+  "rule": "No user names or custom text in headings",
+  "kind": "use",
+  "text": "Your policy renewal is due"
+ },
+ {
+  "section": "headers",
+  "rule": "No user names or custom text in headings",
+  "kind": "avoid",
+  "text": "Hi Priya, your policy renewal is due"
+ },
+ {
+  "section": "headers",
+  "rule": "Use subtext sparingly",
+  "kind": "use",
+  "text": "Heading: Add a nominee Subtext: They'll receive the payout if a claim is approved"
+ },
+ {
+  "section": "headers",
+  "rule": "Use subtext sparingly",
+  "kind": "avoid",
+  "text": "Subtext: ACKO requires you to nominate a person who will receive the claim amount in the unfortunate event of your passing"
+ },
+ {
+  "section": "body-copy",
+  "rule": "One message per sentence",
+  "kind": "use",
+  "text": "Your cashless request has been submitted. We'll send an update within 2 hours."
+ },
+ {
+  "section": "body-copy",
+  "rule": "One message per sentence",
+  "kind": "avoid",
+  "text": "Your cashless request has been submitted and we will review it and send you an update soon."
+ },
+ {
+  "section": "body-copy",
+  "rule": "Use full sentences",
+  "kind": "use",
+  "text": "We need this to verify your identity before processing the claim."
+ },
+ {
+  "section": "body-copy",
+  "rule": "Use full sentences",
+  "kind": "avoid",
+  "text": "For identity verification and claim processing purposes."
+ },
+ {
+  "section": "body-copy",
+  "rule": "Active voice, second person",
+  "kind": "use",
+  "text": "You'll receive the payout within 5 business days."
+ },
+ {
+  "section": "body-copy",
+  "rule": "Active voice, second person",
+  "kind": "use",
+  "text": "We've updated your policy."
+ },
+ {
+  "section": "body-copy",
+  "rule": "Active voice, second person",
+  "kind": "avoid",
+  "text": "The payout will be received by the policyholder."
+ },
+ {
+  "section": "body-copy",
+  "rule": "Active voice, second person",
+  "kind": "avoid",
+  "text": "The policy has been updated."
+ },
+ {
+  "section": "body-copy",
+  "rule": "Highlight key information",
+  "kind": "use",
+  "text": "Your premium of ₹4,200 is due by 15 Jun."
+ },
+ {
+  "section": "body-copy",
+  "rule": "Highlight key information",
+  "kind": "avoid",
+  "text": "Your premium is due soon. Please pay it."
+ },
+ {
+  "section": "body-copy",
+  "rule": "Lead with the user's outcome",
+  "kind": "use",
+  "text": "Your claim is approved. ₹12,000 will be transferred to your bank account."
+ },
+ {
+  "section": "body-copy",
+  "rule": "Lead with the user's outcome",
+  "kind": "avoid",
+  "text": "We have completed our review process and are pleased to inform you that your claim has been approved."
+ },
+ {
+  "section": "empty-states",
+  "rule": "State what's absent, not what went wrong",
+  "kind": "use",
+  "text": "No policies added yet. Add a vehicle to get started."
+ },
+ {
+  "section": "empty-states",
+  "rule": "State what's absent, not what went wrong",
+  "kind": "use",
+  "text": "No claims filed. Your claim history will appear here."
+ },
+ {
+  "section": "empty-states",
+  "rule": "State what's absent, not what went wrong",
+  "kind": "avoid",
+  "text": "Oops! Nothing to see here."
+ },
+ {
+  "section": "empty-states",
+  "rule": "State what's absent, not what went wrong",
+  "kind": "avoid",
+  "text": "Sorry, you don't have any claims yet."
+ },
+ {
+  "section": "empty-states",
+  "rule": "Give a next step where it makes sense",
+  "kind": "use",
+  "text": "No saved addresses. Add one for faster checkout."
+ },
+ {
+  "section": "empty-states",
+  "rule": "Give a next step where it makes sense",
+  "kind": "avoid",
+  "text": "No claim history yet. Explore our plans!"
+ },
+ {
+  "section": "error-states",
+  "rule": "Don't blame the user",
+  "kind": "use",
+  "text": "These details don't match our records. Please check and try again."
+ },
+ {
+  "section": "error-states",
+  "rule": "Don't blame the user",
+  "kind": "use",
+  "text": "We couldn't verify your PAN. Please upload a clearer photo."
+ },
+ {
+  "section": "error-states",
+  "rule": "Don't blame the user",
+  "kind": "avoid",
+  "text": "You entered incorrect details."
+ },
+ {
+  "section": "error-states",
+  "rule": "Don't blame the user",
+  "kind": "avoid",
+  "text": "Your photo is too blurry."
+ },
+ {
+  "section": "error-states",
+  "rule": "No \"Oops\": stay calm",
+  "kind": "use",
+  "text": "Payment unsuccessful. Please check your card details and try again."
+ },
+ {
+  "section": "error-states",
+  "rule": "No \"Oops\": stay calm",
+  "kind": "avoid",
+  "text": "Oops! Something went wrong with your payment!"
+ },
+ {
+  "section": "error-states",
+  "rule": "Always give a recovery path",
+  "kind": "use",
+  "text": "We couldn't load your policy details. Pull down to refresh, or contact us if this keeps happening."
+ },
+ {
+  "section": "error-states",
+  "rule": "Always give a recovery path",
+  "kind": "avoid",
+  "text": "Something went wrong."
+ },
+ {
+  "section": "error-states",
+  "rule": "Deliver bad news plainly",
+  "kind": "use",
+  "text": "We couldn't approve your cashless request. Your documents were outdated."
+ },
+ {
+  "section": "error-states",
+  "rule": "Deliver bad news plainly",
+  "kind": "avoid",
+  "text": "It may be disheartening but your cashless request was not approved."
+ },
+ {
+  "section": "error-states",
+  "rule": "Use \"sorry\" only when it's ACKO's fault",
+  "kind": "use",
+  "text": "Sorry, we couldn't cancel your medical tests. The doctor was unavailable."
+ },
+ {
+  "section": "error-states",
+  "rule": "Use \"sorry\" only when it's ACKO's fault",
+  "kind": "avoid",
+  "text": "Sorry for the delay, but no agents are available right now."
+ },
+ {
+  "section": "success-states",
+  "rule": "Confirm, then give the next step",
+  "kind": "use",
+  "text": "Your claim has been submitted. We'll review the details and update you by tomorrow."
+ },
+ {
+  "section": "success-states",
+  "rule": "Confirm, then give the next step",
+  "kind": "use",
+  "text": "Payment successful. Your policy is now active."
+ },
+ {
+  "section": "success-states",
+  "rule": "Confirm, then give the next step",
+  "kind": "avoid",
+  "text": "Woohoo! Your claim journey has started."
+ },
+ {
+  "section": "success-states",
+  "rule": "Confirm, then give the next step",
+  "kind": "avoid",
+  "text": "Payment done!"
+ },
+ {
+  "section": "success-states",
+  "rule": "Claims and emergencies: stay composed",
+  "kind": "use",
+  "text": "Your cashless request is approved. The hospital will be notified within 30 minutes."
+ },
+ {
+  "section": "success-states",
+  "rule": "Claims and emergencies: stay composed",
+  "kind": "avoid",
+  "text": "Great news! 🎉 Your claim is approved!"
+ },
+ {
+  "section": "success-states",
+  "rule": "Include timelines and specifics",
+  "kind": "use",
+  "text": "₹12,000 will be credited to your bank account within 3–5 business days."
+ },
+ {
+  "section": "success-states",
+  "rule": "Include timelines and specifics",
+  "kind": "avoid",
+  "text": "The amount will be transferred shortly."
+ },
+ {
+  "section": "alert-cards",
+  "rule": "Trigger + consequence + action",
+  "kind": "use",
+  "text": "Your PUC expires in 3 days. Renew it now to avoid a fine."
+ },
+ {
+  "section": "alert-cards",
+  "rule": "Trigger + consequence + action",
+  "kind": "use",
+  "text": "Your policy renews on 15 Jun. Pay now to avoid a lapse in coverage."
+ },
+ {
+  "section": "alert-cards",
+  "rule": "Trigger + consequence + action",
+  "kind": "avoid",
+  "text": "Your PUC is about to expire soon. Take action immediately!"
+ },
+ {
+  "section": "alert-cards",
+  "rule": "Trigger + consequence + action",
+  "kind": "avoid",
+  "text": "Your policy is expiring."
+ },
+ {
+  "section": "alert-cards",
+  "rule": "Use exact numbers, not approximations",
+  "kind": "use",
+  "text": "₹2,500 is due in 2 days."
+ },
+ {
+  "section": "alert-cards",
+  "rule": "Use exact numbers, not approximations",
+  "kind": "avoid",
+  "text": "A payment is due very soon."
+ },
+ {
+  "section": "alert-cards",
+  "rule": "Helpful, not alarmist",
+  "kind": "use",
+  "text": "Your motor policy expires in 7 days. Renew to stay covered."
+ },
+ {
+  "section": "alert-cards",
+  "rule": "Helpful, not alarmist",
+  "kind": "avoid",
+  "text": "Warning! Your policy is expiring! You're at risk of huge fines and financial loss!"
+ },
+ {
+  "section": "loading-states",
+  "rule": "Name what's happening",
+  "kind": "use",
+  "text": "We're checking your documents. This usually takes up to 2 hours."
+ },
+ {
+  "section": "loading-states",
+  "rule": "Name what's happening",
+  "kind": "use",
+  "text": "Verifying your payment details…"
+ },
+ {
+  "section": "loading-states",
+  "rule": "Name what's happening",
+  "kind": "avoid",
+  "text": "Processing your request…"
+ },
+ {
+  "section": "loading-states",
+  "rule": "Name what's happening",
+  "kind": "avoid",
+  "text": "Please wait…"
+ },
+ {
+  "section": "loading-states",
+  "rule": "Give a time estimate",
+  "kind": "use",
+  "text": "Your claim is being reviewed. We'll update you within 24 hours."
+ },
+ {
+  "section": "loading-states",
+  "rule": "Give a time estimate",
+  "kind": "avoid",
+  "text": "Your claim is being processed. Please wait."
+ },
+ {
+  "section": "loading-states",
+  "rule": "Use \"please\" when asking the user to wait",
+  "kind": "use",
+  "text": "Please wait while we look for an agent."
+ },
+ {
+  "section": "loading-states",
+  "rule": "Use \"please\" when asking the user to wait",
+  "kind": "avoid",
+  "text": "Please check your premium details"
+ },
+ {
+  "section": "modals",
+  "rule": "Bottom sheets explain, not decorate",
+  "kind": "use",
+  "text": "A bottom sheet explaining what \"co-pay\" means after the user taps a help icon"
+ },
+ {
+  "section": "modals",
+  "rule": "Bottom sheets explain, not decorate",
+  "kind": "use",
+  "text": "A confirmation sheet before a destructive action: Are you sure you want to cancel your policy?"
+ },
+ {
+  "section": "modals",
+  "rule": "Bottom sheets explain, not decorate",
+  "kind": "avoid",
+  "text": "A bottom sheet with a full multi-field form"
+ },
+ {
+  "section": "modals",
+  "rule": "Bottom sheets explain, not decorate",
+  "kind": "avoid",
+  "text": "A bottom sheet that takes up more than half the screen"
+ },
+ {
+  "section": "modals",
+  "rule": "Informational sheets always use Got it",
+  "kind": "use",
+  "text": "Got it, for explanation or info sheets"
+ },
+ {
+  "section": "modals",
+  "rule": "Informational sheets always use Got it",
+  "kind": "use",
+  "text": "Yes, cancel my policy"
+ },
+ {
+  "section": "modals",
+  "rule": "Informational sheets always use Got it",
+  "kind": "use",
+  "text": "Keep my policy, for decision sheets"
+ },
+ {
+  "section": "modals",
+  "rule": "Informational sheets always use Got it",
+  "kind": "avoid",
+  "text": "Close or Dismiss on informational sheets"
+ },
+ {
+  "section": "modals",
+  "rule": "Informational sheets always use Got it",
+  "kind": "avoid",
+  "text": "Confirm on destructive actions: name what's being confirmed"
+ },
+ {
+  "section": "disclosure",
+  "rule": "Answer the field question",
+  "kind": "use",
+  "text": "Enter your 10-digit mobile number"
+ },
+ {
+  "section": "disclosure",
+  "rule": "Answer the field question",
+  "kind": "use",
+  "text": "Date of birth in DD/MM/YYYY format"
+ },
+ {
+  "section": "disclosure",
+  "rule": "Answer the field question",
+  "kind": "avoid",
+  "text": "Please enter your mobile number here"
+ },
+ {
+  "section": "disclosure",
+  "rule": "Answer the field question",
+  "kind": "avoid",
+  "text": "This field is mandatory"
+ },
+ {
+  "section": "disclosure",
+  "rule": "Placeholder text is not helper text",
+  "kind": "use",
+  "text": "Placeholder: Eg: 9876543210 Helper: Enter your 10-digit mobile number"
+ },
+ {
+  "section": "disclosure",
+  "rule": "Placeholder text is not helper text",
+  "kind": "avoid",
+  "text": "Placeholder: Enter your 10-digit mobile number without spaces or dashes"
+ },
+ {
+  "section": "disclosure",
+  "rule": "Make the catch visible",
+  "kind": "use",
+  "text": "This plan has a 30-day waiting period for pre-existing conditions."
+ },
+ {
+  "section": "disclosure",
+  "rule": "Make the catch visible",
+  "kind": "use",
+  "text": "You'll pay ₹2,000 as deductible. We cover the rest."
+ },
+ {
+  "section": "disclosure",
+  "rule": "Make the catch visible",
+  "kind": "avoid",
+  "text": "*Applicable terms and conditions apply"
+ },
+ {
+  "section": "disclosure",
+  "rule": "Make the catch visible",
+  "kind": "avoid",
+  "text": "Subject to policy wording"
+ },
+ {
+  "section": "disclosure",
+  "rule": "Always explain why",
+  "kind": "use",
+  "text": "We need your PAN to process the claim payout to your account."
+ },
+ {
+  "section": "disclosure",
+  "rule": "Always explain why",
+  "kind": "use",
+  "text": "Location access helps us find nearby network hospitals."
+ },
+ {
+  "section": "disclosure",
+  "rule": "Always explain why",
+  "kind": "avoid",
+  "text": "PAN card number with no explanation"
+ },
+ {
+  "section": "disclosure",
+  "rule": "Always explain why",
+  "kind": "avoid",
+  "text": "Allow location access with no reason given"
+ },
+ {
+  "section": "styles",
+  "rule": "Casing",
+  "kind": "use",
+  "text": "Your claim is under review"
+ },
+ {
+  "section": "styles",
+  "rule": "Casing",
+  "kind": "use",
+  "text": "Get the ACKO Platinum Health Plan"
+ },
+ {
+  "section": "styles",
+  "rule": "Casing",
+  "kind": "avoid",
+  "text": "Your Claim Is Under Review"
+ },
+ {
+  "section": "styles",
+  "rule": "Numbers",
+  "kind": "use",
+  "text": "3 documents needed"
+ },
+ {
+  "section": "styles",
+  "rule": "Numbers",
+  "kind": "use",
+  "text": "Submit within 7 days"
+ },
+ {
+  "section": "styles",
+  "rule": "Numbers",
+  "kind": "avoid",
+  "text": "Three documents needed"
+ },
+ {
+  "section": "styles",
+  "rule": "Numbers",
+  "kind": "avoid",
+  "text": "Submit within seven days"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "use",
+  "text": "₹2,000"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "use",
+  "text": "₹5 lakh"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "use",
+  "text": "₹1 crore"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "avoid",
+  "text": "Rs. 2,000"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "avoid",
+  "text": "INR 2,000"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "avoid",
+  "text": "₹ 2,000"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "avoid",
+  "text": "₹5 million"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "use",
+  "text": "₹5 lakh"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "use",
+  "text": "₹1 crore"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "use",
+  "text": "₹5L"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "use",
+  "text": "₹1Cr"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "avoid",
+  "text": "₹5 Lakh"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "avoid",
+  "text": "₹5 lakhs"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "avoid",
+  "text": "₹5l"
+ },
+ {
+  "section": "styles",
+  "rule": "Currency",
+  "kind": "avoid",
+  "text": "₹1cr"
+ },
+ {
+  "section": "styles",
+  "rule": "Percentages",
+  "kind": "use",
+  "text": "20% co-pay"
+ },
+ {
+  "section": "styles",
+  "rule": "Percentages",
+  "kind": "avoid",
+  "text": "Twenty percent co-pay"
+ },
+ {
+  "section": "styles",
+  "rule": "Dates",
+  "kind": "use",
+  "text": "Your policy expires on Friday, 24 Jun"
+ },
+ {
+  "section": "styles",
+  "rule": "Dates",
+  "kind": "use",
+  "text": "Renew by 24 Jun 2026"
+ },
+ {
+  "section": "styles",
+  "rule": "Dates",
+  "kind": "avoid",
+  "text": "Your policy expires on 24th June 2026"
+ },
+ {
+  "section": "styles",
+  "rule": "Dates",
+  "kind": "avoid",
+  "text": "Renew by June 24"
+ },
+ {
+  "section": "styles",
+  "rule": "Time",
+  "kind": "use",
+  "text": "We'll update you by 6:00 PM"
+ },
+ {
+  "section": "styles",
+  "rule": "Time",
+  "kind": "use",
+  "text": "Available 9 AM to 7 PM"
+ },
+ {
+  "section": "styles",
+  "rule": "Time",
+  "kind": "avoid",
+  "text": "We'll update you by 6pm"
+ },
+ {
+  "section": "styles",
+  "rule": "Time",
+  "kind": "avoid",
+  "text": "Available 9am-7pm"
+ },
+ {
+  "section": "styles",
+  "rule": "Full stops",
+  "kind": "use",
+  "text": "Heading: Upload your PAN card"
+ },
+ {
+  "section": "styles",
+  "rule": "Full stops",
+  "kind": "use",
+  "text": "Body: Your claim is under review. We'll update you by 6:00 PM today."
+ },
+ {
+  "section": "styles",
+  "rule": "Full stops",
+  "kind": "avoid",
+  "text": "Heading: Upload your PAN card."
+ },
+ {
+  "section": "styles",
+  "rule": "Full stops",
+  "kind": "avoid",
+  "text": "Button: Renew now."
+ },
+ {
+  "section": "styles",
+  "rule": "Exclamation marks",
+  "kind": "use",
+  "text": "Get 20% off before Sunday!"
+ },
+ {
+  "section": "styles",
+  "rule": "Exclamation marks",
+  "kind": "use",
+  "text": "Welcome to ACKO!"
+ },
+ {
+  "section": "styles",
+  "rule": "Exclamation marks",
+  "kind": "avoid",
+  "text": "Your policy is active!"
+ },
+ {
+  "section": "styles",
+  "rule": "Exclamation marks",
+  "kind": "avoid",
+  "text": "Your claim was rejected!"
+ },
+ {
+  "section": "styles",
+  "rule": "Exclamation marks",
+  "kind": "avoid",
+  "text": "Oops! Something went wrong!"
+ },
+ {
+  "section": "styles",
+  "rule": "Ellipses",
+  "kind": "use",
+  "text": "Verifying your details…"
+ },
+ {
+  "section": "styles",
+  "rule": "Ellipses",
+  "kind": "avoid",
+  "text": "Your claim is almost there…"
+ },
+ {
+  "section": "styles",
+  "rule": "Emojis",
+  "kind": "use",
+  "text": "Your car insurance expires tomorrow 🚗 (push notification)"
+ },
+ {
+  "section": "styles",
+  "rule": "Emojis",
+  "kind": "use",
+  "text": "Get 20% off before Sunday 🎉 (promotional email)"
+ },
+ {
+  "section": "styles",
+  "rule": "Emojis",
+  "kind": "avoid",
+  "text": "Your claim was rejected 😔"
+ },
+ {
+  "section": "styles",
+  "rule": "Emojis",
+  "kind": "avoid",
+  "text": "Any emoji in hospital, accident, or payment error screens"
+ },
+ {
+  "section": "styles",
+  "rule": "Ampersands",
+  "kind": "use",
+  "text": "Health and travel insurance"
+ },
+ {
+  "section": "styles",
+  "rule": "Ampersands",
+  "kind": "avoid",
+  "text": "Health & travel insurance"
+ },
+ {
+  "section": "styles",
+  "rule": "Brackets",
+  "kind": "use",
+  "text": "No Claim Bonus (NCB)"
+ },
+ {
+  "section": "styles",
+  "rule": "Brackets",
+  "kind": "use",
+  "text": "Your premium is ₹8,400 (including GST)"
+ },
+ {
+  "section": "styles",
+  "rule": "Brackets",
+  "kind": "avoid",
+  "text": "Your claim is approved (great news)"
+ },
+ {
+  "section": "styles",
+  "rule": "Brackets",
+  "kind": "avoid",
+  "text": "Please read the terms carefully (important)"
+ },
+ {
+  "section": "styles",
+  "rule": "Bullet points",
+  "kind": "use",
+  "text": "PAN card Policy number Hospital bill"
+ },
+ {
+  "section": "styles",
+  "rule": "Bullet points",
+  "kind": "avoid",
+  "text": "Long paragraph lists that combine multiple ideas into one bullet point without clear separation"
+ },
+ {
+  "section": "styles",
+  "rule": "Ranges and dashes",
+  "kind": "use",
+  "text": "₹5–10 lakh"
+ },
+ {
+  "section": "styles",
+  "rule": "Ranges and dashes",
+  "kind": "use",
+  "text": "3–5 business days"
+ },
+ {
+  "section": "styles",
+  "rule": "Ranges and dashes",
+  "kind": "use",
+  "text": "24 Jun – 2 Jul"
+ },
+ {
+  "section": "styles",
+  "rule": "Ranges and dashes",
+  "kind": "use",
+  "text": "9 AM to 6 PM"
+ },
+ {
+  "section": "styles",
+  "rule": "Ranges and dashes",
+  "kind": "use",
+  "text": "co-pay"
+ },
+ {
+  "section": "styles",
+  "rule": "Ranges and dashes",
+  "kind": "avoid",
+  "text": "₹5-10 lakh"
+ },
+ {
+  "section": "styles",
+  "rule": "Ranges and dashes",
+  "kind": "avoid",
+  "text": "3 to 5 business days"
+ },
+ {
+  "section": "styles",
+  "rule": "Ranges and dashes",
+  "kind": "avoid",
+  "text": "9 AM–6 PM"
+ },
+ {
+  "section": "styles",
+  "rule": "Ranges and dashes",
+  "kind": "avoid",
+  "text": "co pay"
+ },
+ {
+  "section": "grammar",
+  "rule": "Write directly to the user",
+  "kind": "use",
+  "text": "Your policy starts today"
+ },
+ {
+  "section": "grammar",
+  "rule": "Write directly to the user",
+  "kind": "avoid",
+  "text": "The customer's policy starts today"
+ },
+ {
+  "section": "grammar",
+  "rule": "Refer to ACKO as \"we\"",
+  "kind": "use",
+  "text": "We'll update you by tomorrow"
+ },
+ {
+  "section": "grammar",
+  "rule": "Refer to ACKO as \"we\"",
+  "kind": "avoid",
+  "text": "ACKO will update you by tomorrow"
+ },
+ {
+  "section": "grammar",
+  "rule": "Use contractions",
+  "kind": "use",
+  "text": "We'll update you soon"
+ },
+ {
+  "section": "grammar",
+  "rule": "Use contractions",
+  "kind": "use",
+  "text": "You don't need to do anything"
+ },
+ {
+  "section": "grammar",
+  "rule": "Use contractions",
+  "kind": "avoid",
+  "text": "We will update you soon"
+ },
+ {
+  "section": "grammar",
+  "rule": "Use contractions",
+  "kind": "avoid",
+  "text": "You do not need to do anything"
+ },
+ {
+  "section": "grammar",
+  "rule": "Write in active voice",
+  "kind": "use",
+  "text": "We're reviewing your claim"
+ },
+ {
+  "section": "grammar",
+  "rule": "Write in active voice",
+  "kind": "use",
+  "text": "We'll transfer ₹12,000 to your account"
+ },
+ {
+  "section": "grammar",
+  "rule": "Write in active voice",
+  "kind": "avoid",
+  "text": "Your claim is being reviewed (by zombies ✓ = passive)"
+ },
+ {
+  "section": "grammar",
+  "rule": "Write in active voice",
+  "kind": "avoid",
+  "text": "₹12,000 will be transferred to your account"
+ },
+ {
+  "section": "grammar",
+  "rule": "Use \"please\" purposefully",
+  "kind": "use",
+  "text": "We couldn't process your cashless claim. Please submit a reimbursement claim instead."
+ },
+ {
+  "section": "grammar",
+  "rule": "Use \"please\" purposefully",
+  "kind": "use",
+  "text": "Please wait while we look for an agent."
+ },
+ {
+  "section": "grammar",
+  "rule": "Use \"please\" purposefully",
+  "kind": "avoid",
+  "text": "Please check your premium details"
+ },
+ {
+  "section": "grammar",
+  "rule": "Use \"please\" purposefully",
+  "kind": "avoid",
+  "text": "Please review the documents you've uploaded"
+ },
+ {
+  "section": "grammar",
+  "rule": "Apologise only when it's our fault",
+  "kind": "use",
+  "text": "Sorry, we had to cancel your medical tests. The doctor was unavailable."
+ },
+ {
+  "section": "grammar",
+  "rule": "Apologise only when it's our fault",
+  "kind": "use",
+  "text": "This usually doesn't take this long."
+ },
+ {
+  "section": "grammar",
+  "rule": "Apologise only when it's our fault",
+  "kind": "avoid",
+  "text": "Sorry for the delay but no agents are available right now."
+ },
+ {
+  "section": "grammar",
+  "rule": "Apologise only when it's our fault",
+  "kind": "avoid",
+  "text": "Sorry, your documents don't match our records."
+ },
+ {
+  "section": "grammar",
+  "rule": "Lead with the bad news",
+  "kind": "use",
+  "text": "We couldn't approve your claim. Your documents were outdated."
+ },
+ {
+  "section": "grammar",
+  "rule": "Lead with the bad news",
+  "kind": "avoid",
+  "text": "We have some bad news. It may be disheartening but your claim is rejected."
+ },
+ {
+  "section": "localisation",
+  "rule": "Write for translation first",
+  "kind": "use",
+  "text": "Your premium is due on 10 Jul."
+ },
+ {
+  "section": "localisation",
+  "rule": "Write for translation first",
+  "kind": "avoid",
+  "text": "Your renewal is just around the corner. Don't let it slip through!"
+ },
+ {
+  "section": "health-insurance",
+  "rule": "How we approach health insurance",
+  "kind": "use",
+  "text": "Do you have ₹20 lakh to pay for hospital bills?"
+ },
+ {
+  "section": "health-insurance",
+  "rule": "How we approach health insurance",
+  "kind": "avoid",
+  "text": "Don't let your family suffer."
+ },
+ {
+  "section": "health-insurance",
+  "rule": "How we approach health insurance",
+  "kind": "use",
+  "text": "Your claim can be rejected because of this missing cover."
+ },
+ {
+  "section": "health-insurance",
+  "rule": "How we approach health insurance",
+  "kind": "avoid",
+  "text": "One missing cover could ruin everything."
+ },
+ {
+  "section": "readability",
+  "rule": "Use shorter sentences",
+  "kind": "use",
+  "text": "Your claim is under review. We'll update you by 5:00 PM today."
+ },
+ {
+  "section": "readability",
+  "rule": "Use shorter sentences",
+  "kind": "avoid",
+  "text": "We wanted to let you know that your claim, which was submitted on the 4th, is currently being reviewed by our team and we will get back to you soon."
+ },
+ {
+  "section": "readability",
+  "rule": "Choose the shorter, simpler word",
+  "kind": "use",
+  "text": "We decided to approve your claim."
+ },
+ {
+  "section": "readability",
+  "rule": "Choose the shorter, simpler word",
+  "kind": "avoid",
+  "text": "We made a decision on the approval of your claim."
+ },
+ {
+  "section": "inclusive-language",
+  "rule": "Include diversity in your content",
+  "kind": "use",
+  "text": "Plans for every Indian family."
+ },
+ {
+  "section": "inclusive-language",
+  "rule": "Include diversity in your content",
+  "kind": "avoid",
+  "text": "Made for young professionals."
+ },
+ {
+  "section": "inclusive-language",
+  "rule": "Use gender neutral language",
+  "kind": "use",
+  "text": "If your doctor recommends surgery, they'll need to certify it."
+ },
+ {
+  "section": "inclusive-language",
+  "rule": "Use gender neutral language",
+  "kind": "avoid",
+  "text": "If your doctor recommends surgery, he'll need to certify it."
+ },
+ {
+  "section": "inclusive-language",
+  "rule": "Don't assume a family structure",
+  "kind": "use",
+  "text": "Cover the people who depend on you."
+ },
+ {
+  "section": "inclusive-language",
+  "rule": "Don't assume a family structure",
+  "kind": "avoid",
+  "text": "Protect your wife and kids."
+ }
+]

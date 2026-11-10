@@ -1,5 +1,5 @@
 import { applyAutoFixes } from "./autofix";
-import { analyzeText } from "./engine";
+import { analyzeText, type AnalyzeOptions } from "./engine";
 import type { ContentType, Finding, Severity } from "./types";
 import { countWords } from "./util";
 
@@ -39,9 +39,10 @@ export function suggest(
   /** Rules a surface has already satisfied some other way, e.g. a button in the
    *  same frame answers "give the next step". */
   skipRules: string[] = [],
+  options: AnalyzeOptions = {},
 ): Suggested {
   const read = (value: string) =>
-    analyzeText(value, contentType)
+    analyzeText(value, contentType, options)
       .filter((f) => !skipRules.includes(f.ruleId))
       .sort(byImportance);
 

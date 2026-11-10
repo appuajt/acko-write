@@ -22,6 +22,7 @@ interface Shot {
 export default function App() {
   const [text, setText] = useState("");
   const [contentType, setContentType] = useState<ContentType>("generic");
+  const [earlyJourney, setEarlyJourney] = useState(false);
   const [findings, setFindings] = useState<Finding[]>([]);
   const [corrected, setCorrected] = useState("");
   const [checked, setChecked] = useState(false);
@@ -50,7 +51,7 @@ export default function App() {
   };
 
   const handleCheck = () => {
-    const { findings: result, corrected: best } = suggest(text, contentType);
+    const { findings: result, corrected: best } = suggest(text, contentType, [], { earlyJourney });
 
     setFindings(result);
     setCorrected(best ?? text);
@@ -206,6 +207,20 @@ export default function App() {
                         {type.label}
                       </button>
                     ))}
+                {!shot && (
+                  <label className="mt-2 flex w-full cursor-pointer items-center gap-2 text-[12px] text-white/45">
+                    <input
+                      type="checkbox"
+                      checked={earlyJourney}
+                      onChange={(event) => {
+                        setEarlyJourney(event.target.checked);
+                        if (checked) reset();
+                      }}
+                      className="accent-white"
+                    />
+                    Early in a buying or onboarding journey — explain insurance jargon
+                  </label>
+                )}
               </div>
 
               <div className="flex shrink-0 items-center gap-4">

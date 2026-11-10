@@ -2,6 +2,7 @@ import nspell from "nspell";
 import aff from "../../../../node_modules/dictionary-en-gb/index.aff?raw";
 import dic from "../../../../node_modules/dictionary-en-gb/index.dic?raw";
 import ackoDictionary from "../acko-dictionary.txt?raw";
+import domainWords from "../domain-words.txt?raw";
 import { BRITISH_SPELLING, COMMON_TYPOS } from "../data";
 import type { CheckFn, Finding } from "../types";
 import { makeFinding, matchCase } from "../util";
@@ -13,6 +14,26 @@ const ACKO_WORDS = ackoDictionary
   .split("\n")
   .map((line) => line.trim())
   .filter((line) => line && !line.startsWith("#"));
+
+/** Words the style guide itself uses, for choosing between equally close fixes. */
+const DOMAIN_WORDS = new Set(
+  domainWords.split("\n").map((line) => line.trim()).filter((line) => line && !line.startsWith("#")),
+);
+
+/** Every string one edit away: a letter dropped, swapped, changed or added. */
+function editsOfOne(word: string): string[] {
+  const letters = "abcdefghijklmnopqrstuvwxyz";
+  const out: string[] = [];
+  for (let i = 0; i <= word.length; i += 1) {
+    if (i < word.length) out.push(word.slice(0, i) + word.slice(i + 1));
+    if (i < word.length - 1) out.push(word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2));
+    for (const letter of letters) {
+      if (i < word.length) out.push(word.slice(0, i) + letter + word.slice(i + 1));
+      out.push(word.slice(0, i) + letter + word.slice(i));
+    }
+  }
+  return out;
+}
 
 /** Below this length an unknown word is far more likely an abbreviation than a
  *  typo — "mins", "kms" — and short words have so many near neighbours that
@@ -46,6 +67,13 @@ const PREFIXES = [
  *  like "recieve" isn't caught by this, because "cieve" isn't a word. */
 function builtFromKnownWord(word: string, checker: Speller): boolean {
   const lower = word.toLowerCase();
+  // A plural of a word the dictionary knows ("coverages"):
+  // the dictionary lists many nouns only in the singular.
+  if (lower.length >= 6 && lower.endsWith("s") && !lower.endsWith("ss")) {
+    if (checker.correct(lower.slice(0, -1))) return true;
+    // "-es" is only a plural after s, x, z, ch or sh: "boxes", "taxes", not "mintes".
+    if (/(?:s|x|z|ch|sh)es$/.test(lower) && checker.correct(lower.slice(0, -2))) return true;
+  }
   return PREFIXES.some((prefix) => {
     if (!lower.startsWith(prefix)) return false;
     const rest = lower.slice(prefix.length).replace(/^-/, "");
@@ -71,6 +99,9 @@ function editDistance(a: string, b: string): number {
   }
   return d[a.length][b.length];
 }
+
+const sortedLetters = (word: string) => [...word.toLowerCase()].sort().join("");
+const sameLetters = (a: string, b: string) => sortedLetters(a) === sortedLetters(b);
 
 /** Spans a spell checker must leave alone: placeholders, URLs, emails. */
 function protectedSpans(text: string): [number, number][] {
@@ -134,30 +165,61 @@ export const checkSpelling: CheckFn = (text) => {
       continue;
     }
 
-    if (bare[0] === bare[0].toUpperCase()) continue; // names and brands
     if (/[a-z][A-Z]/.test(bare)) continue; // FASTag, iPhone
 
+    // A capital means a name or brand — but only for the part it's on. In
+    // "Pre-exsiting" the capital is just the start of the sentence.
+    const startsCapital = bare[0] === bare[0].toUpperCase();
+    if (startsCapital && !/[-–]/.test(bare)) continue;
+
     // Hyphenated compounds are valid when every part is.
-    const parts = bare.split(/[-–]/).filter((part) => part.length > 2);
-    const pieces = parts.length > 0 ? parts : [bare];
+    const parts = bare
+      .split(/[-–]/)
+      .filter((part) => part.length > 2)
+      .filter((_part, index) => !(startsCapital && index === 0));
+    const pieces = parts.length > 0 ? parts : startsCapital ? [] : [bare];
 
     for (const piece of pieces) {
       if (piece[0] === piece[0].toUpperCase() || checker.correct(piece)) continue;
-      if (builtFromKnownWord(piece, checker)) continue;
+      // "rebooking" is "re" + "booking", but "reejected" is a typo that happens to
+      // start with "re" + a word. If a word the guide itself uses is one edit
+      // away, it's the typo reading that wins.
+      if (
+        builtFromKnownWord(piece, checker) &&
+        !editsOfOne(piece.toLowerCase()).some((w) => DOMAIN_WORDS.has(w) && checker.correct(w))
+      ) {
+        continue;
+      }
       if (piece.length < MIN_LENGTH_TO_FLAG) continue;
       if (HANDLED_ELSEWHERE.has(piece.toLowerCase())) continue;
 
       // The dictionary's first suggestion isn't always the nearest ("docments" →
       // "docents" ahead of "documents"), so take the closest, keeping its order
       // as the tie-break.
-      const close = checker
-        .suggest(piece)
+      // The dictionary's own suggestions miss real words ("exsiting" never offers
+      // "existing"), so every one-edit neighbour that is a word joins the pool.
+      const lower = piece.toLowerCase();
+      const pool = [...new Set([...checker.suggest(piece), ...editsOfOne(lower).filter((w) => checker.correct(w))])];
+      const close = pool
+        // A typo is never fixed by adding an apostrophe, space or hyphen
+        // ("notificationcs" → "notification's" turns a plural into a possessive).
+        .filter((candidate) => /^[A-Za-z]+$/.test(candidate) || /['\s-]/.test(piece))
         .map((candidate) => ({
           candidate,
           distance: editDistance(piece.toLowerCase(), candidate.toLowerCase()),
         }))
         .filter((entry) => entry.distance <= 2)
-        .sort((a, b) => a.distance - b.distance)[0]?.candidate;
+        // Among equally close words: one the guide itself uses ("expires", not
+        // "express"), then the same letters in a different order — the likeliest
+        // slip ("detials" → "details", not "denials").
+        .sort(
+          (a, b) =>
+            a.distance - b.distance ||
+            Number(!DOMAIN_WORDS.has(a.candidate.toLowerCase())) - Number(!DOMAIN_WORDS.has(b.candidate.toLowerCase())) ||
+            // a typo that still ends in "s" or "d" is most likely the plural or past form
+            Number(a.candidate.slice(-1) !== piece.slice(-1)) - Number(b.candidate.slice(-1) !== piece.slice(-1)) ||
+            Number(!sameLetters(piece, a.candidate)) - Number(!sameLetters(piece, b.candidate)),
+        )[0]?.candidate;
       if (!close) continue;
 
       const offset = token.toLowerCase().indexOf(piece.toLowerCase());

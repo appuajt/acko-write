@@ -1,7 +1,7 @@
 import type { ContentType } from "../../src/lib/rules/types";
-import { loadingCue, loneEllipsisCue } from "./wording";
+import { loadingCue, loneEllipsisCue } from "../../src/lib/loadingCue";
 
-export type ClassifySource = "component" | "style" | "layer" | "content" | "unknown";
+export type ClassifySource = "component" | "style" | "layer" | "content" | "layout" | "unknown";
 
 export interface Classified {
   contentType: ContentType;
@@ -44,9 +44,10 @@ const PATTERNS: { pattern: RegExp; contentType: ContentType; role: string }[] = 
   { pattern: /\b(empty|zero[-\s]?state|placeholder[-\s]?state)\b/i, contentType: "empty", role: "empty state" },
   { pattern: /\b(loading|loader|skeleton|spinner|shimmer|waiting|processing[-\s]?(?:state|screen|loader|indicator))\b/i, contentType: "loading", role: "loading" },
   { pattern: /\b(alert|banner|toast|snackbar|nudge|callout)\b/i, contentType: "alert", role: "nudge" },
+  { pattern: /\b(sub[-\s]?(?:text|title|heading|header)|subtext|subtitle)\b/i, contentType: "subtext", role: "subtext" },
   { pattern: /\b(heading|header|title|h1|h2|h3)\b/i, contentType: "heading", role: "heading" },
   { pattern: /\b(helper|hint|caption|footnote|disclaimer)\b/i, contentType: "helper", role: "helper" },
-  { pattern: /\b(body|paragraph|description|subtitle|subtext)\b/i, contentType: "body", role: "body" },
+  { pattern: /\b(body|paragraph|description)\b/i, contentType: "body", role: "body" },
 ];
 
 function match(name: string): { contentType: ContentType; role: string } | null {

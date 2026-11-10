@@ -4,6 +4,7 @@ export type ContentType =
   | "generic"
   | "heading"
   | "body"
+  | "subtext"
   | "cta"
   | "link"
   | "error"

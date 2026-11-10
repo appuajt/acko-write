@@ -36,10 +36,10 @@ export function analyse(strings: ScannedString[]): { suggestions: Suggestion[]; 
   let places = 0;
 
   for (const item of strings) {
-    const key = `${item.contentType}\u0000${item.skipRules.join(",")}\u0000${item.text}`;
+    const key = `${item.contentType}\u0000${item.skipRules.join(",")}\u0000${item.earlyJourney}\u0000${item.text}`;
     let result = memo.get(key);
     if (!result) {
-      result = suggest(item.text, item.contentType, item.skipRules);
+      result = suggest(item.text, item.contentType, item.skipRules, { earlyJourney: item.earlyJourney });
       memo.set(key, result);
     }
 

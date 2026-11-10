@@ -15,6 +15,7 @@ import {
 } from "./checks/format";
 import {
   checkAgreement,
+  checkSubjectVerb,
   checkIndefiniteArticle,
   checkModalOf,
   checkPermissionArticle,
@@ -39,6 +40,7 @@ import {
   checkTerminology,
   checkThirdPerson,
 } from "./checks/words";
+import { standardsChecks } from "./checks/standards";
 import type { CheckFn, ContentType, Finding, Severity } from "./types";
 import { matchCase, resetFindingIds } from "./util";
 
@@ -49,6 +51,7 @@ const CHECKS: CheckFn[] = [
   checkModalOf,
   checkIndefiniteArticle,
   checkAgreement,
+  checkSubjectVerb,
   checkPermissionArticle,
   checkSimplerWords,
   checkBritishSpelling,
@@ -57,7 +60,6 @@ const CHECKS: CheckFn[] = [
   checkSuperlatives,
   checkThirdPerson,
   checkBlameLanguage,
-  checkTerminology,
   checkLakhCrore,
   checkLowercaseI,
   checkSpacing,
@@ -77,6 +79,7 @@ const CHECKS: CheckFn[] = [
   checkWordyTense,
   checkPassiveVoice,
   ...stateChecks,
+  ...standardsChecks,
 ];
 
 const SEVERITY_RANK: Record<Severity, number> = { error: 3, warning: 2, suggestion: 1 };
@@ -106,11 +109,19 @@ function dedupe(findings: Finding[]): Finding[] {
   return kept.sort((a, b) => a.start - b.start);
 }
 
-export function analyzeText(text: string, contentType: ContentType): Finding[] {
+export interface AnalyzeOptions {
+  /** The user is at the start of a buying or onboarding journey, where jargon
+   *  needs explaining. Everywhere else it's assumed they already know the terms,
+   *  and explaining them every time would only be noise. */
+  earlyJourney?: boolean;
+}
+
+export function analyzeText(text: string, contentType: ContentType, options: AnalyzeOptions = {}): Finding[] {
   if (!text.trim()) return [];
   resetFindingIds();
   const findings: Finding[] = [];
-  for (const check of CHECKS) {
+  const checks = options.earlyJourney ? [...CHECKS, checkTerminology] : CHECKS;
+  for (const check of checks) {
     try {
       findings.push(...check(text, contentType));
     } catch {

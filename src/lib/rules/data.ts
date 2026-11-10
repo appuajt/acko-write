@@ -25,6 +25,7 @@ export interface Flag {
 /** Readability > Choose simpler words */
 export const SIMPLER_WORDS: Swap[] = [
   { find: "utilise", replace: "use", note: "Simpler word" },
+  { find: "in order to", replace: "to", note: "Simpler word" },
   { find: "utilize", replace: "use", note: "Simpler word" },
   { find: "initiate", replace: "start", note: "Simpler word" },
   { find: "assist", replace: "help", note: "Simpler word" },
@@ -213,6 +214,8 @@ export const MONTHS = [
 export const NUMBER_WORDS: Record<string, string> = {
   one: "1", two: "2", three: "3", four: "4", five: "5", six: "6",
   seven: "7", eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12",
+  thirteen: "13", fourteen: "14", fifteen: "15", twenty: "20", thirty: "30", forty: "40",
+  fifty: "50", sixty: "60", seventy: "70", eighty: "80", ninety: "90", hundred: "100",
 };
 
 /** Industry terms the guide itself writes in title case — chiefly the

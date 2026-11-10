@@ -12,7 +12,7 @@ export const checkCtaLength: CheckFn = (text, contentType) => {
       category: "cta",
       severity: "warning",
       message: `${words} words — keep buttons to 6 at most, 2 to 3 is ideal`,
-      guideRef: "Component rules > CTAs",
+      guideRef: "Patterns and components > CTAs > Keep it short",
       start: 0,
       end: text.length,
       scope: "document",
@@ -44,7 +44,7 @@ export const checkCtaVerb: CheckFn = (text, contentType) => {
       category: "cta",
       severity: "suggestion",
       message: `Buttons open on a verb — "${words[0]}" names a thing, not an action`,
-      guideRef: "Component rules > CTAs",
+      guideRef: "Patterns and components > CTAs > Consistent verb conventions",
       start: 0,
       end: words[0].length,
       text: words[0],
@@ -64,8 +64,12 @@ export const checkCtaVerb: CheckFn = (text, contentType) => {
  */
 const LABEL_WORD_LIMIT = 6;
 
+/** A subject up front means a sentence, not a label: "Your policy has been renewed". */
+const SENTENCE_OPENER = /^\s*(?:your|our|my|the|this|these|those|that|we|you|they|it|he|she|i)\b/i;
+
 export const checkWordyTense: CheckFn = (text) => {
   if (countWords(text) > LABEL_WORD_LIMIT) return [];
+  if (SENTENCE_OPENER.test(text)) return [];
 
   const match = /\b(has|have|had)\s+been\s+(\w+)/i.exec(text);
   if (!match) return [];
@@ -87,7 +91,7 @@ export const checkWordyTense: CheckFn = (text) => {
       category: "readability",
       severity: "suggestion",
       message: `"${aux}" is wordy — "${simple}" says the same thing`,
-      guideRef: "UX writing principles > Be concise",
+      guideRef: "UX writing > UX writing principles > 3. Be concise",
       start,
       end: start + aux.length,
       text: aux,
@@ -109,7 +113,7 @@ export const checkSentenceLength: CheckFn = (text) => {
         category: "readability",
         severity: "warning",
         message: `${words} words in one sentence — split it, one idea per sentence`,
-        guideRef: "Readability > Use shorter sentences",
+        guideRef: "Accessibility and inclusion > Readability > Use shorter sentences",
         start: sentence.start,
         end: sentence.start + sentence.text.length,
         text: sentence.text,
@@ -205,10 +209,13 @@ export const checkPassiveVoice: CheckFn = (text) => {
     const progressive = auxiliary === "being";
     const future = auxiliary === "be" && /\b(will|shall)\s*$/i.test(text.slice(0, match.index));
     if (!progressive && !future) continue;
+    // "will be credited … within 3–5 business days" says when. The complaint about
+    // passive voice is that it hides who and when; a stated timeline answers one.
+    if (future && /\b(?:within|in\s+\d|by\s+\w+|\d+\s*[–-]?\s*\d*\s*(?:business\s+|working\s+)?(?:days?|hours?|mins?|minutes?))\b/i.test(text)) continue;
 
     // trim first — the auxiliary sits before the match's leading space
     const before = text.slice(0, match.index).trim().replace(AUXILIARIES, "").trim();
-    const subject = before.replace(/^[^A-Za-z]+/, "");
+    const subject = before.replace(/^[^A-Za-z0-9₹]+/, "");
     // A long run of words before the verb means we're inside a clause, not
     // looking at a simple subject, so the rewrite can't be trusted.
     if (!subject || countWords(subject) > SUBJECT_WORD_LIMIT) continue;
@@ -229,7 +236,7 @@ export const checkPassiveVoice: CheckFn = (text) => {
         category: "voice",
         severity: "warning",
         message: `"${match[0]}" hides who's doing it and when`,
-        guideRef: "Universal writing rules > Prefer active voice",
+        guideRef: "Foundations > Grammar and style > Write in active voice",
         start: match.index,
         end: match.index + match[0].length,
         text: match[0],
