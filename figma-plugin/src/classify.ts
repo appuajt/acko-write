@@ -1,7 +1,7 @@
 import type { ContentType } from "../../src/lib/rules/types";
-import { loadingCue, loneEllipsisCue } from "../../src/lib/loadingCue";
+import { loadingCue, loadingScreenCue, loneEllipsisCue } from "../../src/lib/loadingCue";
 
-export type ClassifySource = "component" | "style" | "layer" | "content" | "layout" | "unknown";
+export type ClassifySource = "component" | "style" | "layer" | "content" | "screen" | "layout" | "unknown";
 
 export interface Classified {
   contentType: ContentType;
@@ -194,8 +194,22 @@ const WEAK_TYPES: ContentType[] = ["generic", "body", "helper"];
  * Component, text style and layer names are the strongest evidence and go first.
  * When they say nothing useful, the words themselves are the next best signal.
  */
-export function classify(node: TextNode, aloneOnScreen = false): Classified {
+export interface ScreenInfo {
+  name: string;
+  /** How many text layers the screen holds. */
+  texts: number;
+}
+
+export function classify(node: TextNode, aloneOnScreen = false, screen?: ScreenInfo): Classified {
   const byName = classifyByName(node);
+
+  // A screen called "Loading" with a handful of lines on it is a loading screen.
+  // Like a lone ellipsis, this outranks a layer called "Title" but not a button,
+  // a link or an error.
+  if (screen && !["cta", "link", "error"].includes(byName.contentType)) {
+    const named = loadingScreenCue(screen.name, screen.texts);
+    if (named) return { contentType: "loading", role: "loading", source: "screen", matchedName: named };
+  }
 
   // One line of copy on a screen, and it trails off: that's a loading screen.
   // The screen itself is the evidence, so this outranks a layer called "Title"

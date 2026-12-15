@@ -1,4 +1,6 @@
-import { classify, type Classified } from "./classify";
+import { classify, type Classified, type ScreenInfo } from "./classify";
+import { detectChannel, inSystemUi, type Detected } from "./channels";
+import { hasIconBeside } from "./icons";
 import { splitLines } from "./lines";
 import { placeBySection, type Placed, type Placement } from "./layout";
 import type { Report, ScannedString, Target, ToPlugin, ToUi } from "./messages";
@@ -45,6 +47,24 @@ function inEarlyJourney(node: BaseNode): boolean {
   return false;
 }
 
+/** Figma's own bullets and numbering add no characters, so the only way to know a
+ *  layer is a list is to ask. A mix of list and plain text counts as a list. */
+function hasListFormatting(node: TextNode): boolean {
+  try {
+    return node.getRangeListOptions(0, node.characters.length) !== "NONE";
+  } catch {
+    return false;
+  }
+}
+
+/** What a rule about full stops needs to know: how many sentences, and whether a
+ *  single one is closed with a full stop. An ellipsis isn't a full stop. */
+function sentenceShape(characters: string): { sentences: number; endsWithFullStop: boolean } {
+  const flat = characters.replace(/\s+/g, " ").trim();
+  const sentences = flat.split(/[.!?]+/).filter((part) => part.trim()).length;
+  return { sentences, endsWithFullStop: sentences === 1 && /[^.]\.$/.test(flat) };
+}
+
 /** Nearby copy shown as context. Capped so one long bullet list can't swamp it. */
 const CONTEXT_CHARS = 80;
 function brief(text: string): string {
@@ -75,24 +95,40 @@ function scan(selectionOnly: boolean): void {
     else frames.set(key, [node]);
   }
 
-  // A screen is the top-level frame a layer sits in.
+  // A screen is the frame a layer sits in: the top-level frame on the page, or the
+  // top-level frame inside a Section. A Section only groups screens, so treating
+  // it as one screen lets headings on one screen claim text from another.
   const topFrameOf = (node: TextNode): (BaseNode & ChildrenMixin) | null => {
     let top: BaseNode = node;
-    while (top.parent && top.parent.type !== "PAGE" && top.parent.type !== "DOCUMENT") top = top.parent;
+    while (
+      top.parent &&
+      top.parent.type !== "PAGE" &&
+      top.parent.type !== "DOCUMENT" &&
+      top.parent.type !== "SECTION"
+    ) {
+      top = top.parent;
+    }
     return top === node || !("findAllWithCriteria" in top) ? null : (top as BaseNode & ChildrenMixin);
   };
 
-  // A screen holding a single text layer says something about that layer alone.
+  // How many text layers a screen holds. One alone says something about that
+  // layer; a handful on a screen called "Loading" says the screen is loading.
   const screenTexts = new Map<string, number>();
-  const aloneOnScreen = (node: TextNode): boolean => {
-    const top = topFrameOf(node);
-    if (!top) return false;
+  const textsOnScreen = (top: BaseNode & ChildrenMixin): number => {
     let count = screenTexts.get(top.id);
     if (count === undefined) {
       count = top.findAllWithCriteria({ types: ["TEXT"] }).filter((t) => t.characters.trim() !== "").length;
       screenTexts.set(top.id, count);
     }
-    return count === 1;
+    return count;
+  };
+  const aloneOnScreen = (node: TextNode): boolean => {
+    const top = topFrameOf(node);
+    return top ? textsOnScreen(top) === 1 : false;
+  };
+  const screenOf = (node: TextNode): ScreenInfo | undefined => {
+    const top = topFrameOf(node);
+    return top ? { name: top.name, texts: textsOnScreen(top) } : undefined;
   };
 
   // Classifying walks up the layer tree, so remember each answer rather than
@@ -101,7 +137,7 @@ function scan(selectionOnly: boolean): void {
   const readByName = (node: TextNode): Classified => {
     const known = classified.get(node.id);
     if (known) return known;
-    const fresh = classify(node, aloneOnScreen(node));
+    const fresh = classify(node, aloneOnScreen(node), screenOf(node));
     classified.set(node.id, fresh);
     return fresh;
   };
@@ -129,6 +165,8 @@ function scan(selectionOnly: boolean): void {
           width: box.width,
           height: box.height,
           fontSize,
+          ...sentenceShape(text.characters),
+          iconBeside: hasIconBeside(text),
         });
       }
       placed = placeBySection(items);
@@ -139,6 +177,8 @@ function scan(selectionOnly: boolean): void {
 
   const read = (node: TextNode): Classified => {
     const byName = readByName(node);
+    // A loading screen is settled by its name; position has nothing to add.
+    if (byName.source === "screen") return byName;
     const placement = placementOf(node);
     if (!placement) return byName;
     const where = placement.kind === "section" ? "section header" : "page title";
@@ -146,16 +186,34 @@ function scan(selectionOnly: boolean): void {
       contentType: placement.contentType,
       role: placement.contentType,
       source: "layout",
-      matchedName: `it sits directly under the ${where} “${placement.under}”`,
+      matchedName: `it sits directly under the ${where} “${placement.under}”${placement.note ? `, and ${placement.note}` : ""}`,
     };
+  };
+
+  // Push and WhatsApp mock-ups have their own rules, which aren't checked yet. The
+  // plugin still recognises them, so the in-app UX rules aren't applied to them by
+  // mistake, and then leaves them alone: nothing from those screens is shown.
+  const channels = new Map<string, Detected | null>();
+  const channelOf = (node: TextNode): Detected | null => {
+    const top = topFrameOf(node);
+    if (!top) return null;
+    if (!channels.has(top.id)) {
+      const section = top.parent && top.parent.type === "SECTION" ? top.parent.name : "";
+      channels.set(top.id, detectChannel(top, top.name, section));
+    }
+    return channels.get(top.id) ?? null;
   };
 
   const strings: ScannedString[] = [];
 
   for (const node of nodes) {
+    // The status bar, home indicator and lock-screen clock belong to the device.
+    if (inSystemUi(node)) continue;
+    if (channelOf(node)) continue;
+
     // A layer can hold several paragraphs — a bulleted list is one layer with a
     // line break between items — and each is its own piece of copy.
-    const lines = splitLines(node.characters);
+    const lines = splitLines(node.characters, { listed: hasListFormatting(node) });
     if (lines.length === 0) continue;
 
     const { contentType, role, source, matchedName, notBold } = read(node);

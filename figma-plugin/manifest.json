@@ -1,6 +1,6 @@
 {
   "name": "ACKO Wright",
-  "id": "acko-ryte",
+  "id": "acko-wright",
   "api": "1.0.0",
   "main": "dist/code.js",
   "ui": "dist/ui.html",

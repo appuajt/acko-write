@@ -24,13 +24,15 @@ const TYPED_MARKER = /^[ \t]*(?:[•·▪◦‣⁃●○■□–—-]|\*|\d+[.)
  * Only a real line break ends a paragraph. Shift+Enter (U+2028) is a forced
  * wrap inside one sentence, so it stays part of the line.
  */
-export function splitLines(characters: string): Line[] {
+export function splitLines(characters: string, { listed = false } = {}): Line[] {
   const lines: Line[] = [];
+  let typedBullets = false;
   const paragraph = /[^\n]+/g;
   let match: RegExpExecArray | null;
 
   while ((match = paragraph.exec(characters)) !== null) {
     const marker = TYPED_MARKER.exec(match[0])?.[0].length ?? 0;
+    if (marker > 0) typedBullets = true;
     const body = match[0].slice(marker);
     const trimmed = body.trim();
     if (!trimmed) continue;
@@ -44,5 +46,29 @@ export function splitLines(characters: string): Line[] {
       raw: characters.slice(start, end),
     });
   }
-  return lines;
+  return listed || typedBullets ? lines : joinForcedBreaks(characters, lines);
+}
+
+/** Words that end a sentence, with any closing quote or bracket after them. */
+const SENTENCE_END = /[.!?:;…]["'”’)\]]*$/;
+
+/**
+ * Pressing Enter in the middle of a sentence to control where it wraps — "Looking
+ * for your" / "ABHA card…" — leaves a paragraph break that isn't one. If the layer
+ * isn't a list, has no typed bullets, and no paragraph before the last one ends
+ * like a sentence, the breaks are line wraps and the layer is one piece of copy.
+ */
+function joinForcedBreaks(characters: string, lines: Line[]): Line[] {
+  if (lines.length < 2) return lines;
+  if (lines.slice(0, -1).some((line) => SENTENCE_END.test(line.text))) return lines;
+  const start = lines[0].start;
+  const end = lines[lines.length - 1].end;
+  return [
+    {
+      text: lines.map((line) => line.text).join(" ").replace(/\s+/g, " "),
+      start,
+      end,
+      raw: characters.slice(start, end),
+    },
+  ];
 }

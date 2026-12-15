@@ -18,7 +18,7 @@ function reasonFor(finding: Finding): Reason {
   return {
     message: finding.message,
     rule: ref.split(">").map((part) => part.trim()).join(" › "),
-    origin: "guide",
+    origin: /^(?:Push notifications|WhatsApp)\b/.test(ref) ? "comms" : "guide",
   };
 }
 

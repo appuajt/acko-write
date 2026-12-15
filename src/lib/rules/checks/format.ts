@@ -2,6 +2,7 @@ import { KNOWN_ABBREVIATIONS, MONTHS, NUMBER_WORDS, PROTECTED_TERMS } from "../d
 import type { CheckFn, Finding } from "../types";
 import { loadingWording } from "../../loadingCue";
 import { makeFinding, phraseRegex } from "../util";
+import { findPolicyNames } from "../policyNames";
 
 /**
  * Grammar and style > Numbers > Lakh and crore: "Never pluralise in amounts:
@@ -126,7 +127,7 @@ export const checkOrdinalDates: CheckFn = (text) => {
       makeFinding({
         ruleId: "dates:ordinal-suffix",
         category: "format",
-        severity: "warning",
+        severity: "error",
         message: `Drop the ordinal suffix — write "${match[1]}", not "${match[0]}"`,
         guideRef: "Foundations > Styles and standards > Dates",
         start: match.index,
@@ -152,7 +153,7 @@ export const checkDateComma: CheckFn = (text) => {
       makeFinding({
         ruleId: "dates:comma-before-year",
         category: "format",
-        severity: "warning",
+        severity: "error",
         message: "No comma between the month and the year",
         guideRef: "Foundations > Styles and standards > Dates",
         start: commaIndex,
@@ -418,6 +419,7 @@ export const checkSentenceCase: CheckFn = (text, contentType) => {
       protectedRanges.push([hit.index, hit.index + hit[0].length]);
     }
   }
+  for (const name of findPolicyNames(text)) protectedRanges.push([name.start, name.end]);
   const isProtected = (index: number) =>
     protectedRanges.some(([from, to]) => index >= from && index < to);
 
@@ -435,10 +437,11 @@ export const checkSentenceCase: CheckFn = (text, contentType) => {
     if (bare[0] === bare[0].toUpperCase()) offenders.push({ word, index });
   });
 
-  // One capitalised word is most likely a proper noun; two or more reads as Title
+  // Up to two capitalised words after the first read as a name — "Tata Sierra
+  // Plus", "Maruti Swift" — so three or more is needed before it looks like Title
   // Case. A capitalised "To" or "Is" settles it either way.
   const giveaway = offenders.some((o) => FUNCTION_WORDS.has(o.word.replace(/[^A-Za-z]/g, "").toLowerCase()));
-  if (!giveaway && (offenders.length < 2 || !CASING_STRICT.includes(contentType))) return [];
+  if (!giveaway && (offenders.length < 3 || !CASING_STRICT.includes(contentType))) return [];
   const first = offenders[0];
   const last = offenders[offenders.length - 1];
   return [

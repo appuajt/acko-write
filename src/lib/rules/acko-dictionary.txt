@@ -84,3 +84,15 @@ timeframe
 reupload
 copay
 copays
+
+# AYUSH systems of medicine (covered under health insurance)
+unani
+siddha
+
+# Words from policy documents (approved)
+bifuel
+stepney
+dacoity
+rockslide
+bouldering
+ectopic

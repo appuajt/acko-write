@@ -14,6 +14,8 @@ export const checkVagueTiming: CheckFn = (text, contentType) => {
   const findings: Finding[] = [];
   let match: RegExpExecArray | null;
   while ((match = VAGUE_TIMING.exec(text)) !== null) {
+    // "as soon as you can", "how soon you're covered" — an idiom, not a promise.
+    if (/\b(?:as|how)\s*$/i.test(text.slice(0, match.index)) || /^soon\s+as\b/i.test(text.slice(match.index))) continue;
     findings.push(
       makeFinding({
         ruleId: "state:vague-timing",

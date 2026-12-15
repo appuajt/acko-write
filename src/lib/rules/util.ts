@@ -11,7 +11,7 @@ export function phraseRegex(phrase: string): RegExp {
 
 /** Mirrors the casing of the matched text so replacements don't break a sentence start. */
 export function matchCase(matched: string, replacement: string): string {
-  if (matched === matched.toUpperCase() && matched.length > 1) return replacement.toUpperCase();
+  if (/[A-Za-z]/.test(matched) && matched === matched.toUpperCase() && matched.length > 1) return replacement.toUpperCase();
   if (matched[0] === matched[0]?.toUpperCase()) {
     return replacement.charAt(0).toUpperCase() + replacement.slice(1);
   }

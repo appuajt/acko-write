@@ -10,6 +10,12 @@ export interface Placed {
   width: number;
   height: number;
   fontSize: number;
+  /** Single sentence closed with a full stop, the way body copy is written. */
+  endsWithFullStop?: boolean;
+  /** How many sentences it holds. */
+  sentences?: number;
+  /** An icon sits right beside it, as in a list row. */
+  iconBeside?: boolean;
 }
 
 export interface Placement {
@@ -18,6 +24,8 @@ export interface Placement {
   under: string;
   /** Whether that heading is a section header or the page/modal title. */
   kind: "section" | "title";
+  /** Set when position alone said subtext but the wording says body. */
+  note?: string;
 }
 
 /** How far below a heading text can start and still belong to it, in multiples
@@ -72,9 +80,26 @@ export function placeBySection(items: Placed[]): Map<string, Placement> {
     }
     if (!nearest) continue;
 
-    placed.set(item.id, isSection(nearest)
-      ? { contentType: "subtext", under: nearest.text, kind: "section" }
-      : { contentType: "body", under: nearest.text, kind: "title" });
+    if (!isSection(nearest)) {
+      placed.set(item.id, { contentType: "body", under: nearest.text, kind: "title" });
+      continue;
+    }
+
+    // Under a section header, position says subtext — but that's only a guess.
+    // Subtext never ends with a full stop (bar two short sentences for effect),
+    // and body copy always does. A single sentence closed with a full stop, a run
+    // of three or more sentences, or a line beside an icon (a list row) is body. A layer actually named "subtext"
+    // is left as the designer labelled it.
+    const guessed = item.contentType !== "subtext";
+    if (guessed && item.iconBeside) {
+      placed.set(item.id, { contentType: "body", under: nearest.text, kind: "section", note: "an icon sits beside it, as in a list row" });
+    } else if (guessed && item.endsWithFullStop) {
+      placed.set(item.id, { contentType: "body", under: nearest.text, kind: "section", note: "it ends with a full stop, as body copy does" });
+    } else if (guessed && (item.sentences ?? 1) > 2) {
+      placed.set(item.id, { contentType: "body", under: nearest.text, kind: "section", note: "it runs to three or more sentences" });
+    } else {
+      placed.set(item.id, { contentType: "subtext", under: nearest.text, kind: "section" });
+    }
   }
   return placed;
 }

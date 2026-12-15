@@ -216,5 +216,15 @@
   "text": "Buy a policy and unlock rewards!",
   "type": "heading",
   "why": "promotional, mentions a policy without confirming one"
+ },
+ {
+  "text": "Unbeatable discounts on insurance plans",
+  "type": "subtext",
+  "why": "vague marketing speak about discounts, not a claim about ACKO"
+ },
+ {
+  "text": "Handpicked services. Unbelievable prices.",
+  "type": "subtext",
+  "why": "marketing speak, not a claim"
  }
 ]

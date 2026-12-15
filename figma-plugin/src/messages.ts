@@ -7,8 +7,8 @@ export interface Reason {
   message: string;
   /** The rule's place in the style guide, e.g. "Grammar and style › Numbers". */
   rule: string;
-  /** Whether the rule is in ACKO's style guide, or a general language check. */
-  origin: "guide" | "spelling" | "grammar";
+  /** Whether the rule is in ACKO's style guide, in its push and WhatsApp rules, or a general language check. */
+  origin: "guide" | "comms" | "spelling" | "grammar";
 }
 
 /** One paragraph inside a text layer — enough to find it again and replace just

@@ -1,6 +1,7 @@
 import nlp from "compromise";
 import type { Category, CheckFn, Finding, Severity } from "../types";
 import { makeFinding, matchCase } from "../util";
+import { findPolicyNames } from "../policyNames";
 
 /**
  * The guide's precise standards: how money, times, dates and ranges are written,
@@ -154,7 +155,7 @@ export const checkDateForm: CheckFn = (text) => {
   for (const m of text.matchAll(new RegExp(String.raw`\b${MONTH_RE}\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b`, "g"))) {
     const fixed = `${m[2]} ${shortMonth(m[1])}${m[3] ? ` ${m[3]}` : ""}`;
     out.push(finding(text, {
-      ruleId: "dates:order", category: "format", severity: "warning",
+      ruleId: "dates:order", category: "format", severity: "error",
       message: `Write dates day first with a short month — "${fixed}"`,
       guideRef: STANDARDS + "Dates",
       start: m.index!, end: m.index! + m[0].length, suggestion: fixed, autoFixable: true,
@@ -454,7 +455,8 @@ export const checkFragment: CheckFn = (text, contentType) => {
   // "For identity verification and claim processing purposes." — opens on a
   // preposition and never names who does what. A pronoun anywhere makes it a clause.
   const prepositionLed = /^(?:for|with|by|in|on|under|using|via|per|as per)\b/i.test(trimmed);
-  if (prepositionLed && !/\b(?:we|you|i|they|it|he|she|this|that|there)\b/i.test(trimmed)) {
+  const hasClause = /\b(?:we|you|your|i|they|it|he|she|this|that|there|is|are|was|were|has|have|had|gets?|can|will|must|should|covers?|includes?|means?|pays?|offers?|gives?|lets?|needs?|takes?)\b/i;
+  if (prepositionLed && !hasClause.test(trimmed)) {
     return [fragmentFinding(text)];
   }
   try {
@@ -542,6 +544,21 @@ export const checkNamedPhrases: CheckFn = (text) => {
   return out;
 };
 
+/** Casing > policy and plan names are proper nouns, so they take Title Case */
+export const checkPolicyNames: CheckFn = (text) =>
+  findPolicyNames(text)
+    .filter((n) => n.text !== n.titled)
+    .map((n) => finding(text, {
+      ruleId: "casing:policy-name",
+      category: "casing",
+      severity: "warning",
+      message: `Policy and plan names are proper nouns — write "${n.titled}" in Title Case`,
+      guideRef: "Foundations > Styles and standards > Casing",
+      start: n.start, end: n.end,
+      suggestion: n.titled,
+      autoFixable: true,
+    }));
+
 /** Helper text answers the question the field asks. */
 export const checkHelperText: CheckFn = (text, contentType) => {
   if (contentType !== "helper") return [];
@@ -603,6 +620,7 @@ export const standardsChecks: CheckFn[] = [
   checkHeadingCopy,
   checkFragment,
   checkNamedPhrases,
+  checkPolicyNames,
   checkHelperText,
   checkGenderedPronoun,
 ];

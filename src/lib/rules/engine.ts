@@ -41,6 +41,7 @@ import {
   checkThirdPerson,
 } from "./checks/words";
 import { standardsChecks } from "./checks/standards";
+import { channelChecks, isChannelType } from "./checks/channels";
 import type { CheckFn, ContentType, Finding, Severity } from "./types";
 import { matchCase, resetFindingIds } from "./util";
 
@@ -82,6 +83,21 @@ const CHECKS: CheckFn[] = [
   ...standardsChecks,
 ];
 
+/** Push and WhatsApp copy keeps the language baseline — spelling and grammar — and
+ *  swaps the in-app UX rules for the channels' own. */
+const CHANNEL_CHECKS: CheckFn[] = [
+  checkSpelling,
+  checkRepeatedWords,
+  checkModalOf,
+  checkIndefiniteArticle,
+  checkAgreement,
+  checkSubjectVerb,
+  checkPermissionArticle,
+  checkBritishSpelling,
+  checkInclusiveLanguage,
+  ...channelChecks,
+];
+
 const SEVERITY_RANK: Record<Severity, number> = { error: 3, warning: 2, suggestion: 1 };
 
 /** Drops a finding when a higher-severity one already covers the same span.
@@ -120,7 +136,11 @@ export function analyzeText(text: string, contentType: ContentType, options: Ana
   if (!text.trim()) return [];
   resetFindingIds();
   const findings: Finding[] = [];
-  const checks = options.earlyJourney ? [...CHECKS, checkTerminology] : CHECKS;
+  const checks = isChannelType(contentType)
+    ? CHANNEL_CHECKS
+    : options.earlyJourney
+      ? [...CHECKS, checkTerminology]
+      : CHECKS;
   for (const check of checks) {
     try {
       findings.push(...check(text, contentType));

@@ -12,7 +12,13 @@ export type ContentType =
   | "empty"
   | "loading"
   | "helper"
-  | "alert";
+  | "alert"
+  // Other channels, with their own rules: push notification and WhatsApp copy.
+  | "pn-title"
+  | "pn-body"
+  | "wa-header"
+  | "wa-body"
+  | "wa-cta";
 
 export type Category =
   | "word-choice"

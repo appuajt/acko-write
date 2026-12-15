@@ -65,7 +65,7 @@ const PREFIXES = [
  *  guessing at one gives absurd corrections ("rebooking" → "recooking"). So a
  *  word is valid when a common prefix plus a real word accounts for it. A typo
  *  like "recieve" isn't caught by this, because "cieve" isn't a word. */
-function builtFromKnownWord(word: string, checker: Speller): boolean {
+function pluralOfKnownWord(word: string, checker: Speller): boolean {
   const lower = word.toLowerCase();
   // A plural of a word the dictionary knows ("coverages"):
   // the dictionary lists many nouns only in the singular.
@@ -74,6 +74,12 @@ function builtFromKnownWord(word: string, checker: Speller): boolean {
     // "-es" is only a plural after s, x, z, ch or sh: "boxes", "taxes", not "mintes".
     if (/(?:s|x|z|ch|sh)es$/.test(lower) && checker.correct(lower.slice(0, -2))) return true;
   }
+  return false;
+}
+
+function builtFromKnownWord(word: string, checker: Speller): boolean {
+  const lower = word.toLowerCase();
+  if (pluralOfKnownWord(word, checker)) return true;
   return PREFIXES.some((prefix) => {
     if (!lower.startsWith(prefix)) return false;
     const rest = lower.slice(prefix.length).replace(/^-/, "");
@@ -181,6 +187,8 @@ export const checkSpelling: CheckFn = (text) => {
 
     for (const piece of pieces) {
       if (piece[0] === piece[0].toUpperCase() || checker.correct(piece)) continue;
+      // A plural is a plural even when the singular is also a word the guide uses.
+      if (pluralOfKnownWord(piece, checker)) continue;
       // "rebooking" is "re" + "booking", but "reejected" is a typo that happens to
       // start with "re" + a word. If a word the guide itself uses is one edit
       // away, it's the typo reading that wins.

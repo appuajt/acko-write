@@ -56,3 +56,14 @@ export function loneEllipsisCue(text: string): string | null {
  *  trailing "…" can be judged on its own: "Verifying your details…" is loading,
  *  "Your claim is almost there…" is just trailing off. */
 export const loadingWording = (text: string): string | null => loadingCue(text, { ellipsisAlone: false });
+
+/** A screen called "Loading", "Loader" or "Processing" with only a few lines of
+ *  text on it is a loading screen, whatever its text layers are named. The count
+ *  matters: "Processing fee breakup" is a normal screen with plenty on it. */
+const LOADING_SCREEN_NAME = /\b(loading|loader|processing|skeleton|spinner|shimmer|waiting)\b/i;
+const MAX_TEXTS_ON_LOADING_SCREEN = 6;
+
+export function loadingScreenCue(screenName: string, textCount: number): string | null {
+  if (textCount < 1 || textCount > MAX_TEXTS_ON_LOADING_SCREEN) return null;
+  return LOADING_SCREEN_NAME.test(screenName) ? `the screen is called “${screenName.trim()}”` : null;
+}

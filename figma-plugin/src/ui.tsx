@@ -42,6 +42,7 @@ const COPY =
   "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2";
 const CHEVRON = "m6 9 6 6 6-6";
 const REFRESH = "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5";
+const CHECK_CIRCLE = "M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z";
 
 /** Long enough that a scan which finishes instantly still visibly responds. */
 const MIN_SPIN_MS = 450;
@@ -62,6 +63,13 @@ function describeRole(item: Suggestion): React.ReactNode {
     return (
       <>
         <strong>{item.role}</strong>, from its position — {item.from}
+      </>
+    );
+  }
+  if (item.source === "screen" && item.from) {
+    return (
+      <>
+        <strong>{item.role}</strong>, because {item.from}
       </>
     );
   }
@@ -161,6 +169,7 @@ function Card({
 
   return (
     <article
+      data-worst={item.worst}
       className={`card ${leaving ? "card-leaving" : ""}`}
       style={{ ["--accent" as string]: tone.accent, animationDelay: `${Math.min(index, 8) * 45}ms` }}
       onClick={visit}
@@ -285,7 +294,7 @@ function Card({
                 {item.reasons.length > 1 && <span className="rule-message">{reason.message}</span>}
                 <span className="rule-line">
                   <span className={`rule-tag rule-tag-${reason.origin}`}>
-                    {reason.origin === "guide" ? "Style guide" : "General rule"}
+                    {reason.origin === "guide" ? "Style guide" : reason.origin === "comms" ? "PN & WhatsApp rules" : "General rule"}
                   </span>
                   <span className="rule-path">{reason.rule}</span>
                 </span>
@@ -323,11 +332,25 @@ function App() {
   // What the user last asked for, so Refresh repeats it. This is the request,
   // not the result: with nothing selected a Selection scan falls back to the
   // page, but Refresh should still mean "check my selection again".
-  const [requested, setRequested] = useState(false);
+  const [requested, setRequested] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [reports, setReports] = useState<Report[]>([]);
   const [reportsCopied, setReportsCopied] = useState(false);
   const startedAt = useRef(0);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Scrolls to the first card of an urgency. The list is already sorted most
+  // urgent first, so each group is one stretch and its first card is its start.
+  const jumpTo = (level: Severity) => {
+    const list = listRef.current;
+    const card = list?.querySelector<HTMLElement>(`[data-worst="${level}"]`);
+    if (!list || !card) return;
+    const top = card.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - 16;
+    list.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    card.classList.remove("card-flash");
+    void card.offsetWidth; // restart the highlight if it's clicked twice
+    card.classList.add("card-flash");
+  };
 
   const scan = (selectionOnly: boolean) => {
     startedAt.current = Date.now();
@@ -365,7 +388,6 @@ function App() {
 
   const open = suggestions.filter((s) => !handled.includes(s.id));
   const onSelection = scope === "selection";
-  const openPlaces = open.reduce((total, item) => total + item.targets.length, 0);
   const counts = {
     error: open.filter((s) => s.worst === "error").length,
     warning: open.filter((s) => s.worst === "warning").length,
@@ -375,66 +397,94 @@ function App() {
   return (
     <main>
       <header className="top">
-        <div className="top-row">
-        <div className="segmented" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={onSelection}
-            className={onSelection ? "seg seg-on" : "seg"}
-            onClick={() => scan(true)}
-          >
-            Selection
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!onSelection}
-            className={!onSelection ? "seg seg-on" : "seg"}
-            onClick={() => scan(false)}
-          >
-            Whole page
-          </button>
+        <div className="brand-row">
+          <span className="brand">
+            <span className="brand-mark" aria-hidden="true">W</span>
+            ACKO Wright
+          </span>
+          {loaded && (
+            <button
+              type="button"
+              className={`refresh ${scanning ? "refresh-spinning" : ""}`}
+              title={requested ? "Check the current selection again" : "Check the page again"}
+              aria-label="Check again"
+              disabled={scanning}
+              onClick={() => scan(requested)}
+            >
+              <Icon d={REFRESH} size={16} />
+            </button>
+          )}
         </div>
 
-        <button
-          type="button"
-          className={`refresh ${scanning ? "refresh-spinning" : ""}`}
-          title={requested ? "Check the current selection again" : "Check the page again"}
-          aria-label="Refresh"
-          disabled={scanning}
-          onClick={() => scan(requested)}
-        >
-          <Icon d={REFRESH} size={15} />
-        </button>
+        <div className="tabbar">
+          <div className="tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={requested}
+              className={requested ? "tab tab-on" : "tab"}
+              onClick={() => (loaded ? scan(true) : setRequested(true))}
+            >
+              Selection
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!requested}
+              className={!requested ? "tab tab-on" : "tab"}
+              onClick={() => (loaded ? scan(false) : setRequested(false))}
+            >
+              Whole page
+            </button>
+          </div>
         </div>
+
+        {!loaded && (
+          <div className="intro">
+            <h1 className="title">Check your copy</h1>
+            <p className="lede">
+              Choose {requested ? "layers" : "a page"} to read. We&rsquo;ll check spelling, grammar and the style guide.
+            </p>
+            <button
+              type="button"
+              className={`cta ${scanning ? "cta-spinning" : ""}`}
+              disabled={scanning}
+              onClick={() => scan(requested)}
+            >
+              <Icon d={CHECK_CIRCLE} size={18} />
+              {scanning ? "Checking…" : requested ? "Check selection" : "Check whole page"}
+            </button>
+          </div>
+        )}
 
         {loaded && open.length > 0 && (
           <div className="summary">
-            <div className="pills">
-              {(["error", "warning", "suggestion"] as Severity[]).map(
-                (level) =>
-                  counts[level] > 0 && (
-                    <span key={level} className="pill" style={{ ["--accent" as string]: TONE[level].accent }}>
-                      <span className="urgency-dot" />
-                      <strong>{counts[level]}</strong>
-                      {TONE[level].label}
-                    </span>
-                  ),
-              )}
+            <div className="stats">
+              {(["error", "warning", "suggestion"] as Severity[]).map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  className={counts[level] === 0 ? "stat stat-none" : "stat"}
+                  style={{ ["--accent" as string]: TONE[level].accent }}
+                  disabled={counts[level] === 0}
+                  title={counts[level] === 0 ? undefined : `Jump to ${TONE[level].label.toLowerCase()}`}
+                  onClick={() => jumpTo(level)}
+                >
+                  <strong className="stat-count">{counts[level]}</strong>
+                  <span className="stat-label">
+                    <span className="urgency-dot" />
+                    {TONE[level].label}
+                  </span>
+                </button>
+              ))}
             </div>
-            {openPlaces > open.length && (
-              <p className="summary-note">
-                Repeated across {openPlaces} places{!onSelection && <> in {scope}</>}
-              </p>
-            )}
           </div>
         )}
       </header>
 
       {error && <p className="error">{error}</p>}
 
-      <div className="list">
+      <div className="list" ref={listRef}>
         {open.map((item, index) => (
           <Card
             key={item.id}

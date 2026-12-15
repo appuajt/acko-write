@@ -123,13 +123,17 @@ const NATIONAL_RANKING = /\b(?:india['’]?s|the\s+country['’]?s|the\s+world['
 
 /** Nouns that turn a superlative into a statement about what ACKO delivers:
  *  "the fastest claims", "the best car insurance". Deliberately leaves out words
- *  like deals, picks, plans and options, where "best" reads as an invitation. */
+ *  like deals, discounts, prices, plans and options, where "best" or "unbeatable"
+ *  is ordinary marketing speak rather than a claim about ACKO. */
 const CLAIM_NOUNS = new Set([
   "insurer", "insurers", "insurance", "company", "provider", "claim", "claims",
-  "settlement", "settlements", "service", "support", "premium", "premiums",
-  "rate", "rates", "price", "prices", "network", "hospital", "hospitals",
+  "settlement", "settlements", "service", "support", "network", "hospital", "hospitals",
   "garage", "garages", "coverage",
 ]);
+
+/** How far after the superlative the noun can sit: "the best car insurance" is
+ *  about ACKO; "unbeatable discounts on insurance plans" is about discounts. */
+const NOUN_REACH = 2;
 
 const SENTENCE_END = [".", "!", "?", "\n"];
 
@@ -146,7 +150,7 @@ function isClaimAboutAcko(text: string, flag: string, start: number, end: number
   if (CLAIM_SUBJECT.test(sentenceAround(text, start, end))) return true;
   if (NATIONAL_RANKING.test(text.slice(0, start))) return true;
 
-  const next = text.slice(end).toLowerCase().match(/[a-z']+/g)?.slice(0, 3) ?? [];
+  const next = text.slice(end).toLowerCase().match(/[a-z']+/g)?.slice(0, NOUN_REACH) ?? [];
   return next.some((word) => CLAIM_NOUNS.has(word));
 }
 
@@ -154,9 +158,9 @@ function isClaimAboutAcko(text: string, flag: string, start: number, end: number
  * Compliance > Words to avoid superlatives.
  *
  * The guide's examples are all claims about ACKO — "We are the best", "most
- * trusted", "fastest". "Find the best deals" is a different thing: an invitation,
- * ordinary marketing speak, with no claim you would have to prove. So a claim
- * stays a must-fix, and a vague directive gets only a light note.
+ * trusted", "fastest". "Find the best deals" and "unbeatable discounts" are a
+ * different thing: ordinary marketing speak, with no claim anyone would have to
+ * prove. So a claim about ACKO is a must-fix and vague superlatives are left alone.
  */
 export const checkSuperlatives: CheckFn = (text) => {
   const findings: Finding[] = [];
@@ -168,16 +172,16 @@ export const checkSuperlatives: CheckFn = (text) => {
     while ((match = regex.exec(text)) !== null) {
       const start = match.index;
       const end = start + match[0].length;
-      const claim = isClaimAboutAcko(text, flag.find, start, end);
+      // "Unbeatable discounts", "find the best deals": marketing speak, nothing to
+      // prove, so nothing to flag. Only a claim about ACKO is a compliance risk.
+      if (!isClaimAboutAcko(text, flag.find, start, end)) continue;
 
       findings.push(
         makeFinding({
           ruleId: `superlative:${flag.find}`,
           category: "compliance",
-          severity: claim ? "error" : "suggestion",
-          message: claim
-            ? flag.message
-            : `"${match[0]}" is a vague superlative — usually fine as marketing copy, as long as it isn't a claim you'd have to prove`,
+          severity: "error",
+          message: flag.message,
           guideRef: "Foundations > Words and phrases > Compliance: words to avoid",
           start,
           end,

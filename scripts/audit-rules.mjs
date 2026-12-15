@@ -21,6 +21,8 @@ for (const file of readdirSync(dir).map((f) => join(dir, f))) {
   const text = readFileSync(file, "utf8");
   for (const m of text.matchAll(/"((?:[^"\\\n]|\\.)+? > (?:[^"\\\n]|\\.)+)"/g)) {
     const ref = m[1].replace(/\\"/g, '"');
+    // Push and WhatsApp rules come from ACKO's comms rules, not the style guide site.
+    if (/^(?:Push notifications|WhatsApp)\b/.test(ref)) continue;
     refs.set(ref, [...(refs.get(ref) ?? []), file]);
   }
 }
