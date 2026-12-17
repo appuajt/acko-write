@@ -11,3 +11,7 @@ figma-plugin/dist/
 .env
 .env.local
 .env.*.local
+
+# Built zips, and the feedback endpoint's address and token
+release/
+figma-plugin/feedback.config.json

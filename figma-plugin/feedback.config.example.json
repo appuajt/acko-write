@@ -1,0 +1,4 @@
+{
+  "endpoint": "https://script.google.com/macros/s/PASTE-THE-DEPLOYMENT-ID-HERE/exec",
+  "token": "a-long-random-string"
+}

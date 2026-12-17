@@ -8,6 +8,9 @@ import type { Report, ScannedString, Target, ToPlugin, ToUi } from "./messages";
 /** ACKO's content style guide. */
 const GUIDE_URL = "https://appuajt.github.io/acko-content-design-system/";
 
+/** Which build this is, so a report can say. Set at build time from package.json. */
+const VERSION = __WRIGHT_VERSION__;
+
 function send(message: ToUi): void {
   figma.ui.postMessage(message);
 }
@@ -369,8 +372,17 @@ figma.ui.onmessage = async (message: ToPlugin) => {
   else if (message.kind === "apply") await applyFix(message.id, message.targets, message.text);
   else if (message.kind === "reveal") await reveal(message.target);
   else if (message.kind === "open-guide") figma.openExternal(GUIDE_URL);
-  else if (message.kind === "reports-load") await sendReports();
-  else if (message.kind === "report-add") await sendReports((all) => [...all, message.report]);
+  else if (message.kind === "reports-load") {
+    // Who is sending and from which build, so a report can say.
+    send({ kind: "identity", reporter: figma.currentUser?.name ?? "", version: VERSION });
+    await sendReports();
+  }
+  else if (message.kind === "report-add") {
+    // Newest 50 are kept: enough to retry anything that failed to send.
+    await sendReports((all) => [...all, message.report].slice(-50));
+  } else if (message.kind === "report-sent") {
+    await sendReports((all) => all.map((r) => (r.id === message.id ? { ...r, sent: true } : r)));
+  }
   else if (message.kind === "reports-clear") await sendReports(() => []);
   else if (message.kind === "resize") figma.ui.resize(message.width, message.height);
 };

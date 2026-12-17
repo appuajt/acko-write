@@ -1,8 +1,10 @@
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { copyText } from "../../src/lib/clipboard";
+import { rewritePrompt } from "./prompt";
 import type { Severity } from "../../src/lib/rules/types";
 import { analyse } from "./analyse";
+import { FEEDBACK_ON, sendFeedback } from "./feedback";
 import { WRONG_REASONS, type Report, type Suggestion, type ToPlugin, type ToUi } from "./messages";
 import "./ui.css";
 
@@ -93,6 +95,8 @@ function describeRole(item: Suggestion): React.ReactNode {
 
 function toReport(item: Suggestion, why: string, note: string): Report {
   return {
+    id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+    sent: false,
     when: new Date().toISOString().slice(0, 10),
     copy: item.text,
     suggestion: item.corrected,
@@ -107,23 +111,6 @@ function toReport(item: Suggestion, why: string, note: string): Report {
   };
 }
 
-/** The reports as plain text, ready to paste into a chat with Claude. */
-function reportsAsText(reports: Report[]): string {
-  const blocks = reports.map((r, i) =>
-    [
-      `${i + 1}. "${r.copy}"`,
-      `   Suggested: ${r.suggestion ? `"${r.suggestion}"` : "(no rewrite)"}`,
-      `   Flagged as: ${r.reasons.map((x) => `${x.message} [${x.rule}]`).join("; ")}`,
-      `   Treated as: ${r.treatedAs}${r.treatedFrom ? ` (from ${r.treatedFrom})` : ""}${r.notBold ? `; "${r.notBold}" not bold` : ""}`,
-      r.nearby.length ? `   Nearby copy: ${r.nearby.join(" · ")}` : null,
-      `   What's wrong: ${r.why}${r.note ? ` — ${r.note}` : ""}`,
-    ]
-      .filter(Boolean)
-      .join("\n"),
-  );
-  return `ACKO Wright: ${reports.length} suggestion${reports.length === 1 ? "" : "s"} marked wrong\n\n${blocks.join("\n\n")}`;
-}
-
 function Card({
   item,
   index,
@@ -133,7 +120,8 @@ function Card({
   item: Suggestion;
   index: number;
   onDone: (id: string) => void;
-  onReport: (report: Report) => void;
+  /** Resolves true when the report was sent, false when it was only saved. */
+  onReport: (report: Report) => Promise<boolean>;
 }) {
   const [reporting, setReporting] = useState(false);
   const [why, setWhy] = useState<string>(WRONG_REASONS[1]);
@@ -143,7 +131,9 @@ function Card({
   const [at, setAt] = useState(0);
   const [more, setMore] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [promptCopied, setPromptCopied] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [sending, setSending] = useState<"idle" | "sending" | "sent" | "saved">("idle");
 
   const lead = item.reasons[0]?.message;
 
@@ -222,6 +212,24 @@ function Card({
         </div>
       )}
 
+      {!item.corrected && (
+        <div className="no-fix">
+          <p className="no-fix-text">No suggestion for this one. It needs a rewrite.</p>
+          <button
+            type="button"
+            className="fix fix-quiet"
+            title="Copies a brief you can paste into any writing tool. Nothing is sent anywhere."
+            onClick={stop(async () => {
+              if (!(await copyText(rewritePrompt(item)))) return;
+              setPromptCopied(true);
+              window.setTimeout(() => setPromptCopied(false), 2000);
+            })}
+          >
+            {promptCopied ? "Copied" : "Copy prompt"}
+          </button>
+        </div>
+      )}
+
       <footer className="card-foot">
         <span className="meta">
           {places > 1 && (at === 0 ? `In ${places} places` : `Place ${at} of ${places}`)}
@@ -260,28 +268,42 @@ function Card({
               </button>
             ))}
           </div>
+          <p className="report-title">What should it do instead?</p>
           <textarea
             className="report-note"
-            rows={2}
-            placeholder="Optional: what should it have done?"
+            rows={3}
+            placeholder="Your suggestion, in a sentence or two. A better rewrite, a rule that's missing, a word to add."
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
-          <div className="report-actions">
-            <button type="button" className="more" onClick={() => setReporting(false)}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="fix"
-              onClick={() => {
-                onReport(toReport(item, why, note.trim()));
-                leave();
-              }}
-            >
-              Save report
-            </button>
-          </div>
+          {sending === "idle" ? (
+            <div className="report-actions">
+              <button type="button" className="more" onClick={() => setReporting(false)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="fix"
+                onClick={async () => {
+                  setSending("sending");
+                  const sent = await onReport(toReport(item, why, note.trim()));
+                  setSending(sent ? "sent" : "saved");
+                  window.setTimeout(leave, 1600);
+                }}
+              >
+                Send feedback
+              </button>
+            </div>
+          ) : (
+            <p className={`report-status report-status-${sending}`}>
+              {sending === "sending" && "Sending…"}
+              {sending === "sent" && "Thanks. The team has it."}
+              {sending === "saved" &&
+                (FEEDBACK_ON
+                  ? "Saved. It will send the next time the plugin opens."
+                  : "Saved on this computer. Sending isn't switched on in this version.")}
+            </p>
+          )}
         </div>
       )}
 
@@ -335,7 +357,7 @@ function App() {
   const [requested, setRequested] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [reports, setReports] = useState<Report[]>([]);
-  const [reportsCopied, setReportsCopied] = useState(false);
+  const [identity, setIdentity] = useState<{ reporter: string; version: string }>({ reporter: "", version: "" });
   const startedAt = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -374,6 +396,8 @@ function App() {
         setLoaded(true);
         const wait = Math.max(0, MIN_SPIN_MS - (Date.now() - startedAt.current));
         window.setTimeout(() => setScanning(false), wait);
+      } else if (message.kind === "identity") {
+        setIdentity({ reporter: message.reporter, version: message.version });
       } else if (message.kind === "reports") {
         setReports(message.reports);
       } else if (message.kind === "error") {
@@ -385,6 +409,34 @@ function App() {
     post({ kind: "reports-load" });
     return () => window.removeEventListener("message", onMessage);
   }, []);
+
+  // Reports in flight, so the retry below doesn't send one a second time.
+  const sending = useRef(new Set<string>());
+
+  const markSent = (ids: string[]) => ids.forEach((id) => post({ kind: "report-sent", id }));
+
+  /** Sends a report as soon as it's saved. If it can't go, it stays saved. */
+  const submitReport = async (report: Report): Promise<boolean> => {
+    const stamped: Report = { ...report, reporter: identity.reporter, version: identity.version };
+    if (stamped.id) sending.current.add(stamped.id);
+    const sent = await sendFeedback([stamped]);
+    post({ kind: "report-add", report: { ...stamped, sent } });
+    if (stamped.id) sending.current.delete(stamped.id);
+    return sent;
+  };
+
+  // Anything that didn't send earlier — offline, or sending wasn't on yet — goes
+  // out when the plugin next opens.
+  useEffect(() => {
+    if (!FEEDBACK_ON) return;
+    const waiting = reports.filter((r) => r.id && !r.sent && !sending.current.has(r.id));
+    if (waiting.length === 0) return;
+    waiting.forEach((r) => sending.current.add(r.id!));
+    void sendFeedback(waiting).then((sent) => {
+      waiting.forEach((r) => sending.current.delete(r.id!));
+      if (sent) markSent(waiting.map((r) => r.id!));
+    });
+  }, [reports]);
 
   const open = suggestions.filter((s) => !handled.includes(s.id));
   const onSelection = scope === "selection";
@@ -491,7 +543,7 @@ function App() {
             item={item}
             index={index}
             onDone={(id) => setHandled((prev) => [...prev, id])}
-            onReport={(report) => post({ kind: "report-add", report })}
+            onReport={submitReport}
           />
         ))}
 
@@ -510,29 +562,6 @@ function App() {
         )}
       </div>
 
-      {reports.length > 0 && (
-        <footer className="reports-bar">
-          <span>
-            <strong>{reports.length}</strong> marked wrong
-          </span>
-          <span className="reports-actions">
-            <button
-              type="button"
-              className="more"
-              onClick={async () => {
-                if (!(await copyText(reportsAsText(reports)))) return;
-                setReportsCopied(true);
-                window.setTimeout(() => setReportsCopied(false), 1800);
-              }}
-            >
-              {reportsCopied ? "Copied" : "Copy to share"}
-            </button>
-            <button type="button" className="more" onClick={() => post({ kind: "reports-clear" })}>
-              Clear
-            </button>
-          </span>
-        </footer>
-      )}
     </main>
   );
 }

@@ -85,5 +85,15 @@ export function suggest(
     current = next.alternative;
   }
 
-  return { findings, corrected: current !== text ? current : null };
+  if (current === text) return { findings, corrected: null };
+
+  // A suggestion is only an answer if it clears the issue the card leads with.
+  // When the top finding has no rewrite behind it (e.g. "you entered"), the
+  // small fixes we did apply would sit under it as though they resolved it.
+  const lead = findings[0];
+  if (lead?.severity === "error" && read(current).some((f) => f.ruleId === lead.ruleId)) {
+    return { findings, corrected: null };
+  }
+
+  return { findings, corrected: current };
 }

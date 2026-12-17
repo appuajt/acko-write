@@ -331,7 +331,21 @@ textarea:focus-visible {
   gap: 8px;
 }
 
-.chip,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
 .chip:hover {
   color: var(--text);
   background: var(--hover);
@@ -549,6 +563,7 @@ textarea:focus-visible {
 }
 
 .more {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -756,27 +771,18 @@ textarea:focus-visible {
   color: var(--faint);
 }
 
-/* ── Reports bar ────────────────────────────────────────── */
+/* ── Feedback status ────────────────────────────────────── */
 
-.reports-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 20px;
-  font-size: 12.5px;
+.report-status {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
   color: var(--muted);
-  background: var(--surface);
-  border-top: 1px solid var(--line);
 }
 
-.reports-bar strong {
-  color: var(--text);
-}
-
-.reports-actions {
-  display: flex;
-  gap: 6px;
+.report-status-sent {
+  color: var(--ok);
 }
 
 /* ── Motion ─────────────────────────────────────────────── */
@@ -802,4 +808,33 @@ textarea:focus-visible {
   .refresh-spinning svg {
     animation-duration: 0.01ms;
   }
+}
+
+/* Cards with no suggestion: a way to get a rewrite elsewhere */
+.no-fix {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.no-fix-text {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.fix-quiet {
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.fix-quiet:hover {
+  background: var(--hover);
 }

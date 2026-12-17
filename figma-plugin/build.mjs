@@ -3,6 +3,11 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const watch = process.argv.includes("--watch");
+const version = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8")).version;
+/** Where feedback is sent. Missing or empty means feedback is saved but not sent. */
+const feedback = await readFile(new URL("./feedback.config.json", import.meta.url), "utf8")
+  .then((text) => JSON.parse(text))
+  .catch(() => ({ endpoint: "", token: "" }));
 const outDir = new URL("./dist/", import.meta.url);
 
 await mkdir(outDir, { recursive: true });
@@ -39,7 +44,12 @@ const rawFiles = {
   },
 };
 
-const shared = { bundle: true, target: "es2020", logLevel: "info" };
+const shared = { bundle: true, target: "es2020", logLevel: "info", define: {
+    __WRIGHT_VERSION__: JSON.stringify(version),
+    __WRIGHT_FEEDBACK_URL__: JSON.stringify(feedback.endpoint ?? ""),
+    __WRIGHT_FEEDBACK_TOKEN__: JSON.stringify(feedback.token ?? ""),
+  },
+};
 
 const codeOptions = {
   ...shared,
@@ -54,7 +64,12 @@ const uiOptions = {
   jsx: "automatic",
   // The font is inlined as a data URL: plugins have no network, so it can't be fetched.
   loader: { ".woff2": "dataurl" },
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: {
+    "process.env.NODE_ENV": '"production"',
+    __WRIGHT_VERSION__: JSON.stringify(version),
+    __WRIGHT_FEEDBACK_URL__: JSON.stringify(feedback.endpoint ?? ""),
+    __WRIGHT_FEEDBACK_TOKEN__: JSON.stringify(feedback.token ?? ""),
+  },
   plugins: [rawFiles, inlineHtml],
 };
 

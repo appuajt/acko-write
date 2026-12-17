@@ -216,6 +216,12 @@ export const checkCtaPunctuation: CheckFn = (text, contentType) => {
   const regex = /[!?,:;]/g;
   let match: RegExpExecArray | null;
   while ((match = regex.exec(text)) !== null) {
+    // Deleting a mark at the very end is safe. In the middle it joins two phrases
+    // into a run-on ("Set it up, it's free" would become "Set it up its free"),
+    // so there's no mechanical fix, only the rule and, where the pattern is
+    // known, a proper rewrite.
+    const atEnd = text.slice(match.index + 1).trim() === "";
+    const rewrite = atEnd ? undefined : rewriteJoinedPhrases(text);
     findings.push(
       makeFinding({
         ruleId: "cta:punctuation",
@@ -226,13 +232,21 @@ export const checkCtaPunctuation: CheckFn = (text, contentType) => {
         start: match.index,
         end: match.index + 1,
         text: match[0],
-        suggestion: "",
-        autoFixable: true,
+        suggestion: atEnd ? "" : undefined,
+        alternative: rewrite,
+        autoFixable: atEnd,
       }),
     );
   }
   return findings;
 };
+
+/** "Set it up, it's free" says the same as "Set it up for free". Only this one
+ *  pattern is rewritten; any other two-part button is left for a person. */
+function rewriteJoinedPhrases(text: string): string | undefined {
+  const free = /^(.+?),\s*(?:it['’]?s|it is)\s+(free)\s*$/i.exec(text.trim());
+  return free ? `${free[1].trim()} for ${free[2]}` : undefined;
+}
 
 const SERIOUS_TYPES = ["error", "success", "empty", "alert", "loading", "helper"];
 

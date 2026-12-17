@@ -69,6 +69,12 @@ export const WRONG_REASONS = [
 /** A suggestion someone marked "This is wrong", with everything needed to
  *  reproduce it later and turn it into a permanent test. */
 export interface Report {
+  /** Added by the plugin side when a report is saved: who sent it, and from which build. */
+  reporter?: string;
+  version?: string;
+  /** Lets a report that failed to send be sent later without sending it twice. */
+  id?: string;
+  sent?: boolean;
   when: string;
   copy: string;
   suggestion: string | null;
@@ -92,6 +98,7 @@ export type ToUi =
     }
   | { kind: "applied"; id: string; count: number }
   | { kind: "reports"; reports: Report[] }
+  | { kind: "identity"; reporter: string; version: string }
   | { kind: "error"; message: string };
 
 export type ToPlugin =
@@ -101,5 +108,6 @@ export type ToPlugin =
   | { kind: "open-guide" }
   | { kind: "reports-load" }
   | { kind: "report-add"; report: Report }
+  | { kind: "report-sent"; id: string }
   | { kind: "reports-clear" }
   | { kind: "resize"; width: number; height: number };
